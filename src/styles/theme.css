@@ -7,13 +7,13 @@
 :root,
 :root[data-theme='cobalto'] {
   /* Superficies */
-  --bg-canvas: #dbeafe;      /* lienzo azul cielo */
-  --bg-card: #ffffff;        /* tarjetas */
-  --bg-card-alt: #eff6ff;    /* tarjetas secundarias / azul hielo */
-  --bg-inset: #bfdbfe;       /* zonas hundidas, pistas, barras */
+  --bg-canvas: #dbeafe; /* lienzo azul cielo */
+  --bg-card: #ffffff; /* tarjetas */
+  --bg-card-alt: #eff6ff; /* tarjetas secundarias / azul hielo */
+  --bg-inset: #bfdbfe; /* zonas hundidas, pistas, barras */
 
   /* Marca */
-  --color-primary: #2563eb;  /* azul cobalto */
+  --color-primary: #2563eb; /* azul cobalto */
   --color-primary-hover: #1d4ed8;
   --color-on-primary: #ffffff;
   --color-secondary: #1e3a8a; /* azul marino */
@@ -31,7 +31,7 @@
   /* Texto */
   --text-main: #0b1220;
   --text-muted: #334155;
-  --text-ghost: #94a3b8;     /* dígitos fantasma */
+  --text-ghost: #94a3b8; /* dígitos fantasma */
   --text-prefilled: #64748b; /* dígitos saltados con "Ir a #N" */
 }
 
@@ -74,10 +74,10 @@
   --border-thick: 2px solid var(--ink);
   --border-thin: 1.5px solid var(--ink);
 
-  --shadow-sm: 2px 2px 0px var(--ink);   /* badges */
-  --shadow-md: 4px 4px 0px var(--ink);   /* botones / inputs */
-  --shadow-lg: 6px 6px 0px var(--ink);   /* tarjetas */
-  --shadow-xl: 9px 9px 0px var(--ink);   /* tarjetas en hover */
+  --shadow-sm: 2px 2px 0px var(--ink); /* badges */
+  --shadow-md: 4px 4px 0px var(--ink); /* botones / inputs */
+  --shadow-lg: 6px 6px 0px var(--ink); /* tarjetas */
+  --shadow-xl: 9px 9px 0px var(--ink); /* tarjetas en hover */
 
   --radius: 8px;
   --radius-pill: 9999px;

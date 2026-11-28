@@ -44,7 +44,9 @@ export default function StudyModal({ onClose, currentPos, onPracticeFrom }) {
       <div className="study card-3d">
         <header className="study__head">
           <div>
-            <h2 id="study-title" className="study__title">Modo Estudio</h2>
+            <h2 id="study-title" className="study__title">
+              Modo Estudio
+            </h2>
             <p className="study__subtitle">Filas de 25 decimales · bloques de 5 · 3.14159…</p>
           </div>
           <button
