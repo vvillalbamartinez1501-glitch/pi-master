@@ -1,0 +1,146 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header__logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: var(--border-thick);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.header__title span {
+  color: var(--color-primary);
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header__themes {
+  display: flex;
+  gap: 6px;
+}
+
+.theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 5px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .theme-chip:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink);
+  }
+}
+
+.theme-chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.theme-chip.is-active {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.theme-chip:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.theme-chip__swatch {
+  width: 20px;
+  height: 20px;
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 860px) {
+  .theme-chip__label {
+    display: none;
+  }
+  .theme-chip {
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 8px;
+    gap: 8px;
+  }
+  .header__btn-label {
+    display: none;
+  }
+  .header__btn {
+    width: 40px;
+    padding: 0;
+  }
+  .header__actions {
+    gap: 8px;
+  }
+  .header__title {
+    font-size: 18px;
+  }
+  .header__logo {
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 400px) {
+  .header__title {
+    display: none;
+  }
+  .header__themes {
+    gap: 4px;
+  }
+}

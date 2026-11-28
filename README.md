@@ -1,0 +1,204 @@
+# π pi-master
+
+PWA multiplataforma (PC, tablet y móvil) para **aprender y memorizar los 1.000 primeros decimales de π**, con estética **Soft Neo-Brutalism / Tactile 2.5D**: bordes negros duros, sombras sólidas sin difuminado y colores planos.
+
+Stack: **Vite + React 18 (JavaScript) + CSS puro modular**. Sin Tailwind, sin librerías de componentes.
+
+---
+
+## Estructura
+
+```
+pi-master/
+├── index.html                  # Google Fonts, metas PWA, manifest
+├── package.json
+├── vite.config.js
+├── .gitignore
+├── public/
+│   ├── manifest.json           # instalación como app
+│   ├── icon.svg                # icono vectorial
+│   ├── icon-192.png            # iconos PNG (Android / iOS)
+│   ├── icon-512.png
+│   └── sw.js                   # service worker (modo offline)
+└── src/
+    ├── main.jsx                # arranque + registro del service worker
+    ├── App.jsx                 # orquestación: tema, sonido, teclado, modales
+    ├── App.css                 # layout global 100dvh
+    ├── styles/
+    │   ├── theme.css           # paleta en variables CSS + variantes azules
+    │   └── brutalism.css       # .btn-3d .card-3d .input-3d .badge-3d
+    ├── data/
+    │   └── piDigits.js         # 1.000 decimales verificados
+    ├── hooks/
+    │   └── usePiTrainer.js     # motor del juego (reducer, métricas, récord)
+    ├── utils/
+    │   ├── soundEngine.js      # sintetizador Web Audio + vibración
+    │   ├── storage.js          # localStorage seguro
+    │   └── ranks.js            # rangos / medallas
+    └── components/
+        ├── Header.jsx / .css           # logo, variantes, estudio, teclado, mute
+        ├── CollapsibleStats.jsx / .css # stats plegables (modo zen)
+        ├── PiDisplay.jsx / .css        # visor con bloques de 5 y autoscroll
+        ├── ControlsBar.jsx / .css      # modo, fantasma, ir a #N, pista
+        ├── MobileNumpad.jsx / .css     # teclado táctil 3×4 (onPointerDown)
+        ├── StudyModal.jsx / .css       # chuleta de 1.000 decimales
+        ├── FailureCard.jsx / .css      # tarjeta de fallo / victoria
+        └── Icons.jsx                   # iconos SVG en línea
+```
+
+---
+
+## Instalación y arranque
+
+Requisitos: **Node.js 18 o superior** (recomendado 20/22) y **Git**.
+
+Windows (PowerShell), con el proyecto descomprimido en `C:\MisProyectosLocal\pi-master`:
+
+```powershell
+cd C:\MisProyectosLocal\pi-master
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`.
+
+Para probarlo en el móvil dentro de la misma red Wi-Fi:
+
+```powershell
+npm run dev:host
+```
+
+Abre en el teléfono la URL `Network:` que muestra la terminal (por ejemplo `http://192.168.1.20:5173`).
+
+Build de producción (con service worker y modo offline):
+
+```powershell
+npm run build
+npm run preview
+```
+
+> El service worker sólo se registra en producción. Para instalar la app en el móvil
+> ("Añadir a pantalla de inicio") se necesita HTTPS: despliega `dist/` en Netlify,
+> Vercel, Cloudflare Pages o GitHub Pages.
+
+---
+
+## Crear el repositorio Git `pi-master`
+
+```powershell
+cd C:\MisProyectosLocal\pi-master
+git init -b main
+git add .
+git commit -m "feat: proyecto inicial pi-master"
+```
+
+Subirlo a GitHub con la CLI `gh`:
+
+```powershell
+gh repo create pi-master --public --source=. --remote=origin --push
+```
+
+O manualmente, tras crear un repositorio vacío `pi-master` en github.com:
+
+```powershell
+git remote add origin https://github.com/TU_USUARIO/pi-master.git
+git push -u origin main
+```
+
+---
+
+## Funcionalidades
+
+| Función | Detalle |
+| --- | --- |
+| **Visor con chunking** | `3.` fijo + bloques de 5 dígitos; el cursor se mantiene centrado con desplazamiento suave. |
+| **Supervivencia** | Un fallo detiene la partida y muestra los **10 dígitos correctos siguientes** para memorizarlos. |
+| **Práctica libre** | El fallo se marca en rojo (se muestra el dígito correcto) y se sigue escribiendo. |
+| **Modo Estudio** | Los 1.000 decimales en filas de 25 (5 bloques × 5), por tramos de 250, con botón "Practicar" en cada fila. |
+| **Pista +1** | Rellena el siguiente dígito (amarillo). No rompe la racha, pero tampoco la suma. |
+| **Fantasma +5** | Muestra en gris claro los próximos 5 dígitos como guía. |
+| **Ir a #N** | Empieza en cualquier decimal (1–1000); los anteriores aparecen atenuados. |
+| **Stats plegables** | Racha, récord (persistente), velocidad (díg/min), precisión y rango. |
+| **Sonido y háptica** | Una nota por dígito (pentatónica de Do), tono grave al fallar, arpegio cada 50 aciertos y al batir el récord. Vibración en Android. |
+| **Variantes azules** | Cobalto, Eléctrico y Océano; se guardan en `localStorage`. |
+
+### Atajos de teclado (escritorio)
+
+| Tecla | Acción |
+| --- | --- |
+| `0`–`9` | Introducir dígito |
+| `H` | Pista (+1 dígito) |
+| `Enter` | Reintentar tras un fallo |
+| `Esc` | Cerrar el Modo Estudio |
+
+### Rangos
+
+Novato 0 · **Aprendiz 10** · **Calculista 50** · **Maestro 100** · **Sabio 500** · **Leyenda 1000** (según tu récord personal).
+
+### Móvil
+
+- El layout usa `100dvh`: cabecera, visor y teclado caben sin scroll de página.
+- Durante el entrenamiento nunca se usa un `<input>`, así que el teclado del sistema no se abre.
+- El teclado táctil aparece solo en pantallas táctiles; en escritorio se abre con el botón **Teclado**.
+- Las teclas usan `onPointerDown` (sin el retraso de 300 ms del click) y la clase `.is-pressed` para que la animación de pulsado se vea al instante.
+- Tras un fallo el teclado táctil se oculta para que la tarjeta de fallo tenga todo el espacio.
+
+---
+
+## Personalizar los colores
+
+Todos los colores viven en **`src/styles/theme.css`**.
+
+### 1. Cambiar la paleta de una variante
+
+```css
+:root[data-theme='cobalto'] {
+  --bg-canvas: #dbeafe;     /* fondo de la página */
+  --bg-card: #ffffff;       /* tarjetas */
+  --bg-card-alt: #eff6ff;   /* tarjetas secundarias */
+  --bg-inset: #bfdbfe;      /* zonas hundidas, fondo de la tarjeta de fallo */
+  --color-primary: #2563eb; /* botones principales, cursor, "3." */
+  --color-secondary: #1e3a8a; /* interruptores activos, detalles */
+  --color-success: #22c55e;
+  --color-error: #ef4444;
+  --color-warning: #facc15; /* pista, rango */
+  --text-main: #0b1220;
+  --text-ghost: #94a3b8;    /* dígitos fantasma */
+}
+```
+
+Las variantes `electrico` y `oceano` sólo sobrescriben las variables que cambian; el resto se hereda de `cobalto`.
+
+### 2. Añadir una variante nueva
+
+1. En `theme.css`, crea el bloque:
+
+   ```css
+   :root[data-theme='menta'] {
+     --bg-canvas: #d1fae5;
+     --bg-card-alt: #ecfdf5;
+     --bg-inset: #a7f3d0;
+     --color-primary: #059669;
+     --color-primary-hover: #047857;
+     --color-secondary: #064e3b;
+     --text-ghost: #86a99a;
+   }
+   ```
+
+2. En `src/App.jsx`, añádela a `THEMES`:
+
+   ```js
+   { id: 'menta', label: 'Menta', swatch: '#059669', meta: '#059669' },
+   ```
+
+Aparecerá automáticamente en el selector de la cabecera.
+
+### 3. Física 2.5D
+
+Grosores de borde, sombras y radios están en los tokens comunes de `theme.css` (`--border-thick`, `--shadow-md`, `--shadow-lg`, `--radius`…). Las reglas de interacción (hover, active, focus) están en `src/styles/brutalism.css`.
+
+---
+
+## Verificación de los decimales
+
+`src/data/piDigits.js` se generó con aritmética entera exacta (fórmula de Machin) y se comprobó contra una segunda fórmula independiente (Gauss). Los 1.000 decimales empiezan por `14159 26535…` y terminan en `…21642 01989`.

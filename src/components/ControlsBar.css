@@ -1,0 +1,74 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  padding: 0 4px 4px 0; /* sitio para la sombra dura de 4px */
+}
+
+.controls__segment {
+  display: flex;
+  gap: 8px;
+}
+
+.controls__jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls__jump-label {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.controls__jump-input {
+  width: 76px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.controls__end {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.controls kbd {
+  padding: 1px 5px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--bg-card);
+  border: var(--border-thin);
+  border-radius: 4px;
+}
+
+/* En móvil: una sola fila con desplazamiento horizontal interno (sin scroll de página) */
+@media (max-width: 640px) {
+  .controls {
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding: 2px 6px 6px 2px;
+    margin: -2px -6px -6px -2px;
+  }
+  .controls::-webkit-scrollbar {
+    display: none;
+  }
+  .controls > * {
+    flex-shrink: 0;
+  }
+  .controls__long {
+    display: none;
+  }
+  .controls__jump-input {
+    width: 64px;
+    font-size: 16px; /* evita el zoom automático de iOS */
+  }
+}

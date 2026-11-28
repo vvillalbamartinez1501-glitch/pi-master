@@ -1,0 +1,89 @@
+/* ==========================================================================
+   PI MASTER · THEME
+   Paleta cromática centralizada. Cambia aquí los colores de toda la app.
+   Cada variante azul se activa con <html data-theme="...">.
+   ========================================================================== */
+
+:root,
+:root[data-theme='cobalto'] {
+  /* Superficies */
+  --bg-canvas: #dbeafe;      /* lienzo azul cielo */
+  --bg-card: #ffffff;        /* tarjetas */
+  --bg-card-alt: #eff6ff;    /* tarjetas secundarias / azul hielo */
+  --bg-inset: #bfdbfe;       /* zonas hundidas, pistas, barras */
+
+  /* Marca */
+  --color-primary: #2563eb;  /* azul cobalto */
+  --color-primary-hover: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-secondary: #1e3a8a; /* azul marino */
+  --color-on-secondary: #ffffff;
+  --color-accent: #93c5fd;
+
+  /* Estados */
+  --color-success: #22c55e;
+  --color-success-soft: #dcfce7;
+  --color-error: #ef4444;
+  --color-error-soft: #fee2e2;
+  --color-warning: #facc15;
+  --color-warning-soft: #fef9c3;
+
+  /* Texto */
+  --text-main: #0b1220;
+  --text-muted: #334155;
+  --text-ghost: #94a3b8;     /* dígitos fantasma */
+  --text-prefilled: #64748b; /* dígitos saltados con "Ir a #N" */
+}
+
+:root[data-theme='electrico'] {
+  --bg-canvas: #e0f2fe;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f0f9ff;
+  --bg-inset: #bae6fd;
+
+  --color-primary: #0066ff;
+  --color-primary-hover: #0052cc;
+  --color-on-primary: #ffffff;
+  --color-secondary: #0b1f66;
+  --color-on-secondary: #ffffff;
+  --color-accent: #38bdf8;
+
+  --text-ghost: #8aa4c4;
+}
+
+:root[data-theme='oceano'] {
+  --bg-canvas: #cdeefa;
+  --bg-card: #ffffff;
+  --bg-card-alt: #ecfeff;
+  --bg-inset: #a5e3f5;
+
+  --color-primary: #0369a1;
+  --color-primary-hover: #075985;
+  --color-on-primary: #ffffff;
+  --color-secondary: #0c4a6e;
+  --color-on-secondary: #ffffff;
+  --color-accent: #67e8f9;
+
+  --text-ghost: #7fa3b3;
+}
+
+/* Tokens comunes (no dependen de la variante) */
+:root {
+  --ink: #000000;
+
+  --border-thick: 2px solid var(--ink);
+  --border-thin: 1.5px solid var(--ink);
+
+  --shadow-sm: 2px 2px 0px var(--ink);   /* badges */
+  --shadow-md: 4px 4px 0px var(--ink);   /* botones / inputs */
+  --shadow-lg: 6px 6px 0px var(--ink);   /* tarjetas */
+  --shadow-xl: 9px 9px 0px var(--ink);   /* tarjetas en hover */
+
+  --radius: 8px;
+  --radius-pill: 9999px;
+
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-press: transform 0.12s ease, box-shadow 0.12s ease;
+}

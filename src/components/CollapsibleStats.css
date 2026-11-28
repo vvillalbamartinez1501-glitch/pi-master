@@ -1,0 +1,151 @@
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.stats__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stats__mini {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 4px 4px 2px; /* deja sitio a la sombra dura */
+}
+
+.stats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 6px 6px 0; /* espacio para la sombra de 6px */
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.stat__label {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.stat__value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__value--primary {
+  color: var(--color-primary);
+}
+
+.stat__hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stat--rank {
+  background: var(--bg-card-alt);
+}
+
+.stat__rank {
+  align-self: flex-start;
+  margin: 2px 0;
+}
+
+.stat__progress {
+  height: 10px;
+  background: var(--bg-card);
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.stat__progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-right: var(--border-thin);
+  transition: width 0.3s ease;
+}
+
+@media (max-width: 860px) {
+  .stats__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Móvil: fila compacta de 4 mini-tarjetas para no robar altura al visor */
+@media (max-width: 640px) {
+  .stats {
+    gap: 8px;
+  }
+  .stats__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 4px 4px 0;
+  }
+  .stat {
+    padding: 6px 8px;
+    gap: 2px;
+    box-shadow: var(--shadow-md);
+  }
+  .stat__value {
+    font-size: 20px;
+  }
+  .stat__label {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stat__hint,
+  .stat__progress {
+    display: none;
+  }
+  .stat__rank {
+    padding: 2px 6px;
+    font-size: 9px;
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .stat--rank .stat__value {
+    display: none;
+  }
+  .stat__label-full,
+  .stat__rank-min {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) {
+  .stat__label-short {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats__mini-rank {
+    display: none;
+  }
+}

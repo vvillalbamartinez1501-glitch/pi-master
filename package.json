@@ -1,0 +1,21 @@
+{
+  "name": "pi-master",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PWA táctil para aprender y memorizar los decimales de π con estética Soft Neo-Brutalism 2.5D.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:host": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

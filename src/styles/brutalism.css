@@ -1,0 +1,184 @@
+/* ==========================================================================
+   PI MASTER · SOFT NEO-BRUTALISM / TACTILE 2.5D
+   Reglas: borde negro sólido, sombras duras sin blur, colores planos,
+   sin degradados, sin transparencias, sin backdrop-filter.
+   ========================================================================== */
+
+/* ---------- Botón 3D ---------- */
+.btn-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: var(--border-thick);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--ease-press), background-color 0.12s ease;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .btn-3d:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--ink);
+  }
+}
+
+/* .is-pressed replica :active para eventos onPointerDown en pantallas táctiles */
+.btn-3d:active:not(:disabled),
+.btn-3d.is-pressed:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.btn-3d:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.btn-3d:disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+  background: var(--bg-inset);
+  transform: translate(4px, 4px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+/* Variantes de color */
+.btn-3d--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-3d--secondary { background: var(--color-secondary); color: var(--color-on-secondary); }
+.btn-3d--alt { background: var(--bg-card-alt); }
+.btn-3d--warning { background: var(--color-warning); color: var(--ink); }
+.btn-3d--error { background: var(--color-error); color: var(--ink); }
+.btn-3d--success { background: var(--color-success); color: var(--ink); }
+
+/* Interruptor activo (aria-pressed) */
+.btn-3d[aria-pressed='true'] {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.btn-3d svg {
+  flex-shrink: 0;
+}
+
+.btn-3d--icon {
+  width: 40px;
+  padding: 0;
+}
+
+.btn-3d--sm {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.btn-3d--lg {
+  min-height: 52px;
+  padding: 12px 22px;
+  font-size: 16px;
+}
+
+/* ---------- Tarjeta 3D ---------- */
+.card-3d {
+  background: var(--bg-card);
+  border: var(--border-thick);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transition: var(--ease-press);
+}
+
+.card-3d--alt { background: var(--bg-card-alt); }
+
+@media (hover: hover) {
+  .card-3d--interactive:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: var(--shadow-xl);
+  }
+}
+
+/* ---------- Input 3D ---------- */
+.input-3d {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #ffffff;
+  border: var(--border-thick);
+  border-radius: var(--radius);
+  box-shadow: 0px 0px 0px var(--ink);
+  outline: none;
+  transition: var(--ease-press);
+  appearance: none;
+  -moz-appearance: textfield;
+}
+
+.input-3d::-webkit-outer-spin-button,
+.input-3d::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-3d::placeholder { color: var(--text-ghost); }
+
+.input-3d:focus {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Badge / Píldora 3D ---------- */
+.badge-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.badge-3d--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.badge-3d--secondary { background: var(--color-secondary); color: var(--color-on-secondary); }
+.badge-3d--success { background: var(--color-success); }
+.badge-3d--error { background: var(--color-error); }
+.badge-3d--warning { background: var(--color-warning); }
+.badge-3d--alt { background: var(--bg-card-alt); }
+
+/* ---------- Separador ---------- */
+.divider-3d {
+  height: 0;
+  border: 0;
+  border-top: var(--border-thick);
+  margin: 0;
+}
+
+/* ---------- Accesibilidad: movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn-3d,
+  .card-3d,
+  .input-3d {
+    transition: none;
+  }
+}

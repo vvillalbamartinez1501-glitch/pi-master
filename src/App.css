@@ -1,0 +1,81 @@
+/* ==========================================================================
+   PI MASTER · LAYOUT GLOBAL (mobile-first, 100dvh sin scroll de página)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-main);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 1120px;
+  height: 100vh; /* respaldo para navegadores sin dvh */
+  height: 100dvh;
+  margin: 0 auto;
+  /* derecha/abajo algo mayores para que las sombras duras de 6px no se recorten */
+  padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+.app__main {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 6px 6px 0;
+}
+
+@media (max-width: 640px) {
+  .app {
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+}
+
+/* Pantallas bajas (móvil apaisado, teclado táctil abierto): más compacto */
+@media (max-height: 640px) {
+  .app {
+    gap: 8px;
+  }
+}

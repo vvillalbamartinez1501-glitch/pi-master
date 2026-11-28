@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Lienzo -->
+  <rect width="512" height="512" fill="#DBEAFE"/>
+  <!-- Sombra sólida del bloque -->
+  <rect x="112" y="112" width="320" height="320" rx="40" fill="#000000"/>
+  <!-- Bloque principal -->
+  <rect x="80" y="80" width="320" height="320" rx="40" fill="#2563EB" stroke="#000000" stroke-width="16"/>
+  <!-- Símbolo π -->
+  <path d="M150 190 H330 V230 H292 V330 H252 V230 H208 V330 H168 V230 H150 Z"
+        fill="#FFFFFF" stroke="#000000" stroke-width="12" stroke-linejoin="round"/>
+</svg>

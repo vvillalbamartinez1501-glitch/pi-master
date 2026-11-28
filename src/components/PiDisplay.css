@@ -1,0 +1,139 @@
+.pi-display {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow: hidden;
+}
+
+.pi-display__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: var(--border-thick);
+  background: var(--bg-card-alt);
+}
+
+.pi-display__scroll {
+  position: relative; /* offsetParent para centrar el cursor */
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 16px 24px;
+  scrollbar-width: thin;
+}
+
+.pi-display__digits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55em;
+  row-gap: 0.35em;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5.2vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.pi-display__integer {
+  color: var(--color-primary);
+}
+
+.pi-chunk {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.pi-digit {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+}
+
+.pi-digit--ok {
+  color: var(--text-main);
+}
+
+.pi-digit--pre {
+  color: var(--text-prefilled);
+}
+
+.pi-digit--hint {
+  color: var(--ink);
+  background: var(--color-warning);
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.pi-digit--err {
+  color: var(--ink);
+  background: var(--color-error);
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.pi-digit--ghost {
+  color: var(--text-ghost);
+}
+
+.pi-digit--cursor {
+  position: relative;
+  height: 1.1em;
+  vertical-align: -0.12em;
+  background: var(--color-primary);
+  border: var(--border-thick);
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+  animation: pi-cursor-blink 1s steps(1, end) infinite;
+}
+
+@keyframes pi-cursor-blink {
+  0%,
+  100% {
+    background: var(--color-primary);
+  }
+  50% {
+    background: var(--bg-card);
+  }
+}
+
+.pi-display__digits.is-shaking {
+  animation: pi-shake 0.28s ease;
+}
+
+@keyframes pi-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+.pi-display__hello {
+  margin: 18px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .pi-display__meta {
+    padding: 8px 10px;
+  }
+  .pi-display__scroll {
+    padding: 12px 12px 18px;
+  }
+  .pi-display__hello-keys {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-digit--cursor,
+  .pi-display__digits.is-shaking {
+    animation: none;
+  }
+}
