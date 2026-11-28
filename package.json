@@ -1,7 +1,7 @@
 {
   "name": "pi-master",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "PWA táctil para aprender y memorizar los decimales de π con estética Soft Neo-Brutalism 2.5D.",
   "type": "module",
   "scripts": {
@@ -17,7 +17,8 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "android:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

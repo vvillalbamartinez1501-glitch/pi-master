@@ -1,6 +1,6 @@
 [package]
 name = "pi-master"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pi Master — entrenador de los decimales de π"
 edition = "2021"
 
