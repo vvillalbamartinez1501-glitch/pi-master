@@ -6,10 +6,35 @@ const CHUNK = 5;
 const GHOST_COUNT = 5;
 
 /**
+ * Bloque de 5 dígitos. `kinds` es una cadena ("ok,ok,cursor,ghost,ghost") para que
+ * memo sólo vuelva a pintar los bloques que cambian en cada pulsación.
+ */
+const PiChunk = memo(function PiChunk({ start, kinds, cursorRef }) {
+  return (
+    <span className="pi-chunk">
+      {kinds.split(',').map((kind, k) => {
+        const i = start + k;
+        return (
+          <span
+            key={i}
+            ref={kind === 'cursor' ? cursorRef : undefined}
+            className={`pi-digit pi-digit--${kind}`}
+            data-index={i + 1}
+            aria-hidden={kind === 'ghost' || kind === 'cursor'}
+          >
+            {kind === 'cursor' ? '' : PI_DIGITS[i]}
+          </span>
+        );
+      })}
+    </span>
+  );
+});
+
+/**
  * Visor de π: "3." fijo + decimales agrupados en bloques de 5,
  * con cursor activo centrado automáticamente y dígitos fantasma opcionales.
  */
-function PiDisplay({ pos, startPos, marks, ghost, status, lastError, children }) {
+function PiDisplay({ pos, startPos, marks, ghost, status, lastError, recordEligible, children }) {
   const scrollRef = useRef(null);
   const cursorRef = useRef(null);
   const isFinished = status === 'complete';
@@ -19,16 +44,14 @@ function PiDisplay({ pos, startPos, marks, ghost, status, lastError, children })
   const chunks = useMemo(() => {
     const list = [];
     for (let start = 0; start < visibleEnd; start += CHUNK) {
-      const cells = [];
+      const kinds = [];
       for (let i = start; i < Math.min(start + CHUNK, visibleEnd); i += 1) {
-        let kind;
-        if (i < startPos) kind = 'pre';
-        else if (i < pos) kind = marks[i] ?? 'ok';
-        else if (i === pos && !isFinished) kind = 'cursor';
-        else kind = 'ghost';
-        cells.push({ i, kind, digit: PI_DIGITS[i] });
+        if (i < startPos) kinds.push('pre');
+        else if (i < pos) kinds.push(marks[i] ?? 'ok');
+        else if (i === pos && !isFinished) kinds.push('cursor');
+        else kinds.push('ghost');
       }
-      list.push({ start, cells });
+      list.push({ start, kinds: kinds.join(',') });
     }
     return list;
   }, [visibleEnd, startPos, pos, marks, isFinished]);
@@ -58,25 +81,21 @@ function PiDisplay({ pos, startPos, marks, ghost, status, lastError, children })
         </span>
         {startPos > 0 && <span className="badge-3d badge-3d--alt">Desde #{startPos + 1}</span>}
         {ghost && <span className="badge-3d badge-3d--alt">Fantasma +5</span>}
+        {!recordEligible && (
+          <span
+            className="badge-3d badge-3d--warning"
+            title="El récord sólo cuenta en Supervivencia, desde el decimal #1 y sin pistas"
+          >
+            No cuenta para el récord
+          </span>
+        )}
       </div>
 
       <div className="pi-display__scroll" ref={scrollRef}>
         <div key={shakeKey} className={`pi-display__digits ${lastError ? 'is-shaking' : ''}`}>
           <span className="pi-display__integer">3.</span>
           {chunks.map((chunk) => (
-            <span className="pi-chunk" key={chunk.start}>
-              {chunk.cells.map((cell) => (
-                <span
-                  key={cell.i}
-                  ref={cell.kind === 'cursor' ? cursorRef : undefined}
-                  className={`pi-digit pi-digit--${cell.kind}`}
-                  data-index={cell.i + 1}
-                  aria-hidden={cell.kind === 'ghost' || cell.kind === 'cursor'}
-                >
-                  {cell.kind === 'cursor' ? '' : cell.digit}
-                </span>
-              ))}
-            </span>
+            <PiChunk key={chunk.start} start={chunk.start} kinds={chunk.kinds} cursorRef={cursorRef} />
           ))}
         </div>
         {pos === startPos && status === 'idle' && (

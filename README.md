@@ -12,15 +12,17 @@ Stack: **Vite + React 18 (JavaScript) + CSS puro modular**. Sin Tailwind, sin li
 pi-master/
 ├── index.html                  # Google Fonts, metas PWA, manifest
 ├── package.json
-├── vite.config.js
+├── vite.config.js              # incluye el plugin que genera dist/sw.js
+├── eslint.config.js / .prettierrc.json
+├── .github/workflows/ci.yml    # lint + formato + tests + build
 ├── .gitignore
 ├── public/
 │   ├── manifest.json           # instalación como app
 │   ├── icon.svg                # icono vectorial
 │   ├── icon-192.png            # iconos PNG (Android / iOS)
-│   ├── icon-512.png
-│   └── sw.js                   # service worker (modo offline)
+│   └── icon-512.png
 └── src/
+    ├── sw.js                   # plantilla del service worker (modo offline)
     ├── main.jsx                # arranque + registro del service worker
     ├── App.jsx                 # orquestación: tema, sonido, teclado, modales
     ├── App.css                 # layout global 100dvh
@@ -30,7 +32,9 @@ pi-master/
     ├── data/
     │   └── piDigits.js         # 1.000 decimales verificados
     ├── hooks/
-    │   └── usePiTrainer.js     # motor del juego (reducer, métricas, récord)
+    │   ├── trainerEngine.js    # motor puro: reducer, reglas del récord, sonidos
+    │   ├── trainerEngine.test.js
+    │   └── usePiTrainer.js     # hook React: persistencia, reloj, efectos
     ├── utils/
     │   ├── soundEngine.js      # sintetizador Web Audio + vibración
     │   ├── storage.js          # localStorage seguro
@@ -77,7 +81,10 @@ npm run build
 npm run preview
 ```
 
-> El service worker sólo se registra en producción. Para instalar la app en el móvil
+> El service worker sólo se registra en producción. Se genera en cada build con la lista de ficheros
+> (modo offline desde la primera visita) y una caché nueva por versión. Las fuentes de Google se cachean
+> al primer uso con conexión; sin ella se usa la fuente del sistema.
+> Para instalar la app en el móvil
 > ("Añadir a pantalla de inicio") se necesita HTTPS: despliega `dist/` en Netlify,
 > Vercel, Cloudflare Pages o GitHub Pages.
 
@@ -87,12 +94,12 @@ npm run preview
 
 Un único código React sirve para las tres plataformas:
 
-| Plataforma | Cómo se obtiene | Coste |
-|---|---|---|
-| **Web** | GitHub Pages, desplegado automáticamente en cada push a `main` (`.github/workflows/deploy-web.yml`) | 0 € |
-| **Móvil (Android / iOS)** | Abrir la web y "Añadir a pantalla de inicio" (PWA, funciona offline) | 0 € |
-| **Android APK** | Capacitor (`android/`), compilado en GitHub Actions y subido a Releases | 0 € |
-| **Escritorio (Windows / macOS / Linux)** | Instalar la PWA desde Chrome/Edge, o los instaladores Tauri (`src-tauri/`) de Releases | 0 € |
+| Plataforma                               | Cómo se obtiene                                                                                     | Coste |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- | ----- |
+| **Web**                                  | GitHub Pages, desplegado automáticamente en cada push a `main` (`.github/workflows/deploy-web.yml`) | 0 €   |
+| **Móvil (Android / iOS)**                | Abrir la web y "Añadir a pantalla de inicio" (PWA, funciona offline)                                | 0 €   |
+| **Android APK**                          | Capacitor (`android/`), compilado en GitHub Actions y subido a Releases                             | 0 €   |
+| **Escritorio (Windows / macOS / Linux)** | Instalar la PWA desde Chrome/Edge, o los instaladores Tauri (`src-tauri/`) de Releases              | 0 €   |
 
 URL de la web: `https://vvillalbamartinez1501-glitch.github.io/pi-master/`
 
@@ -122,57 +129,47 @@ El workflow `.github/workflows/release.yml` crea la release y adjunta `.msi`/`.e
 
 ---
 
-## Crear el repositorio Git `pi-master`
+## Calidad
 
 ```powershell
-cd C:\MisProyectosLocal\pi-master
-git init -b main
-git add .
-git commit -m "feat: proyecto inicial pi-master"
+npm test              # tests del motor (Vitest)
+npm run lint          # ESLint
+npm run format        # Prettier (format:check sólo comprueba)
 ```
 
-Subirlo a GitHub con la CLI `gh`:
-
-```powershell
-gh repo create pi-master --public --source=. --remote=origin --push
-```
-
-O manualmente, tras crear un repositorio vacío `pi-master` en github.com:
-
-```powershell
-git remote add origin https://github.com/TU_USUARIO/pi-master.git
-git push -u origin main
-```
+GitHub Actions ejecuta lint, formato, tests y build en cada push a `main` y en cada PR.
 
 ---
 
 ## Funcionalidades
 
-| Función | Detalle |
-| --- | --- |
-| **Visor con chunking** | `3.` fijo + bloques de 5 dígitos; el cursor se mantiene centrado con desplazamiento suave. |
-| **Supervivencia** | Un fallo detiene la partida y muestra los **10 dígitos correctos siguientes** para memorizarlos. |
-| **Práctica libre** | El fallo se marca en rojo (se muestra el dígito correcto) y se sigue escribiendo. |
-| **Modo Estudio** | Los 1.000 decimales en filas de 25 (5 bloques × 5), por tramos de 250, con botón "Practicar" en cada fila. |
-| **Pista +1** | Rellena el siguiente dígito (amarillo). No rompe la racha, pero tampoco la suma. |
-| **Fantasma +5** | Muestra en gris claro los próximos 5 dígitos como guía. |
-| **Ir a #N** | Empieza en cualquier decimal (1–1000); los anteriores aparecen atenuados. |
-| **Stats plegables** | Racha, récord (persistente), velocidad (díg/min), precisión y rango. |
-| **Sonido y háptica** | Una nota por dígito (pentatónica de Do), tono grave al fallar, arpegio cada 50 aciertos y al batir el récord. Vibración en Android. |
-| **Variantes azules** | Cobalto, Eléctrico y Océano; se guardan en `localStorage`. |
+| Función                | Detalle                                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Visor con chunking** | `3.` fijo + bloques de 5 dígitos; el cursor se mantiene centrado con desplazamiento suave.                                          |
+| **Supervivencia**      | Un fallo detiene la partida y muestra los **10 dígitos correctos siguientes** para memorizarlos.                                    |
+| **Práctica libre**     | El fallo se marca en rojo (se muestra el dígito correcto) y se sigue escribiendo.                                                   |
+| **Modo Estudio**       | Los 1.000 decimales en filas de 25 (5 bloques × 5), por tramos de 250, con botón "Practicar" en cada fila.                          |
+| **Pista +1**           | Rellena el siguiente dígito (amarillo). No rompe la racha, pero tampoco la suma.                                                    |
+| **Fantasma +5**        | Muestra en gris claro los próximos 5 dígitos como guía.                                                                             |
+| **Ir a #N**            | Empieza en cualquier decimal (1–1000); los anteriores aparecen atenuados.                                                           |
+| **Stats plegables**    | Racha, récord (persistente), velocidad (díg/min), precisión y rango.                                                                |
+| **Sonido y háptica**   | Una nota por dígito (pentatónica de Do), tono grave al fallar, arpegio cada 50 aciertos y al batir el récord. Vibración en Android. |
+| **Variantes azules**   | Cobalto, Eléctrico y Océano; se guardan en `localStorage`.                                                                          |
 
 ### Atajos de teclado (escritorio)
 
-| Tecla | Acción |
-| --- | --- |
-| `0`–`9` | Introducir dígito |
-| `H` | Pista (+1 dígito) |
+| Tecla   | Acción                   |
+| ------- | ------------------------ |
+| `0`–`9` | Introducir dígito        |
+| `H`     | Pista (+1 dígito)        |
 | `Enter` | Reintentar tras un fallo |
-| `Esc` | Cerrar el Modo Estudio |
+| `Esc`   | Cerrar el Modo Estudio   |
 
 ### Rangos
 
 Novato 0 · **Aprendiz 10** · **Calculista 50** · **Maestro 100** · **Sabio 500** · **Leyenda 1000** (según tu récord personal).
+
+El **récord** sólo cuenta en **Supervivencia**, empezando en el **decimal #1** y **sin pistas**: es la racha recitada de memoria desde `3.14…`. En cualquier otra partida (modo Libre, "Ir a #N" o tras usar una pista) el visor muestra el aviso _No cuenta para el récord_.
 
 ### Móvil
 
@@ -192,17 +189,17 @@ Todos los colores viven en **`src/styles/theme.css`**.
 
 ```css
 :root[data-theme='cobalto'] {
-  --bg-canvas: #dbeafe;     /* fondo de la página */
-  --bg-card: #ffffff;       /* tarjetas */
-  --bg-card-alt: #eff6ff;   /* tarjetas secundarias */
-  --bg-inset: #bfdbfe;      /* zonas hundidas, fondo de la tarjeta de fallo */
+  --bg-canvas: #dbeafe; /* fondo de la página */
+  --bg-card: #ffffff; /* tarjetas */
+  --bg-card-alt: #eff6ff; /* tarjetas secundarias */
+  --bg-inset: #bfdbfe; /* zonas hundidas, fondo de la tarjeta de fallo */
   --color-primary: #2563eb; /* botones principales, cursor, "3." */
   --color-secondary: #1e3a8a; /* interruptores activos, detalles */
   --color-success: #22c55e;
   --color-error: #ef4444;
   --color-warning: #facc15; /* pista, rango */
   --text-main: #0b1220;
-  --text-ghost: #94a3b8;    /* dígitos fantasma */
+  --text-ghost: #94a3b8; /* dígitos fantasma */
 }
 ```
 

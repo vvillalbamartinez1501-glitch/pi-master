@@ -43,7 +43,12 @@ export default function Header({
           ))}
         </div>
 
-        <button type="button" className="btn-3d btn-3d--alt header__btn" onClick={onOpenStudy} title="Modo Estudio (chuleta)">
+        <button
+          type="button"
+          className="btn-3d btn-3d--alt header__btn"
+          onClick={onOpenStudy}
+          title="Modo Estudio (chuleta)"
+        >
           <IconBook />
           <span className="header__btn-label">Estudio</span>
         </button>

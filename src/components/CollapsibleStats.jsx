@@ -75,9 +75,7 @@ export default function CollapsibleStats({ open, onToggle, streak, best, speed, 
             <div className="stat__progress" aria-hidden="true">
               <div className="stat__progress-fill" style={{ width: `${progress * 100}%` }} />
             </div>
-            <span className="stat__hint">
-              {next ? `Siguiente: ${next.name} (${next.min})` : '¡Rango máximo!'}
-            </span>
+            <span className="stat__hint">{next ? `Siguiente: ${next.name} (${next.min})` : '¡Rango máximo!'}</span>
           </article>
         </div>
       )}

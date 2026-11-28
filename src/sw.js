@@ -1,7 +1,13 @@
-/* Service Worker mínimo de Pi Master: permite instalar la app y usarla sin conexión. */
-// __BUILD_ID__ se sustituye en cada build (ver vite.config.js) para invalidar la caché antigua.
-const CACHE = 'pi-master-__BUILD_ID__';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+/*
+ * Service Worker de Pi Master: permite instalar la app y usarla sin conexión.
+ *
+ * Es una plantilla: el plugin `piMasterServiceWorker` de vite.config.js la emite en
+ * dist/sw.js sustituyendo los marcadores BUILD_ID (hash del build) y PRECACHE (lista de JS/CSS
+ * con hash generados). Cada build nuevo usa una caché nueva y borra la anterior.
+ */
+const CACHE = `pi-master-${__BUILD_ID__}`;
+const PUBLIC_FILES = ['./', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const APP_SHELL = [...new Set([...PUBLIC_FILES, ...__PRECACHE__])];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

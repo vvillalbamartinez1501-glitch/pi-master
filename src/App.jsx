@@ -19,8 +19,7 @@ const THEMES = [
 ];
 
 const isTouchDevice = () =>
-  typeof window !== 'undefined' &&
-  (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+  typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
 
 export default function App() {
   const trainer = usePiTrainer();
@@ -137,6 +136,7 @@ export default function App() {
           ghost={ghost}
           status={status}
           lastError={trainer.lastError}
+          recordEligible={trainer.recordEligible}
         >
           {status === 'failed' && trainer.failInfo && (
             <FailureCard
@@ -146,9 +146,7 @@ export default function App() {
               onContinueFrom={(n) => jumpTo(n)}
             />
           )}
-          {status === 'complete' && (
-            <FailureCard type="complete" streak={trainer.maxStreak} onRetry={() => reset(0)} />
-          )}
+          {status === 'complete' && <FailureCard type="complete" streak={trainer.maxStreak} onRetry={() => reset(0)} />}
         </PiDisplay>
       </main>
 
@@ -163,7 +161,7 @@ export default function App() {
         compact={numpadOpen}
       />
 
-      {numpadOpen && !locked && <MobileNumpad onDigit={input} onHint={hint} onRestart={() => reset()} locked={locked} />}
+      {numpadOpen && !locked && <MobileNumpad onDigit={input} onHint={hint} onRestart={() => reset()} />}
 
       {studyOpen && <StudyModal onClose={closeStudy} currentPos={trainer.pos} onPracticeFrom={practiceFrom} />}
     </div>

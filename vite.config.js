@@ -1,23 +1,34 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 
-// Sustituye __BUILD_ID__ en dist/sw.js para que cada despliegue use una caché nueva
-// y los usuarios con la PWA instalada reciban la actualización.
-function swBuildId() {
-  let outDir = 'dist';
+const SW_TEMPLATE = fileURLToPath(new URL('./src/sw.js', import.meta.url));
+
+/**
+ * Emite dist/sw.js a partir de src/sw.js con la lista de ficheros del build y un id
+ * derivado de su contenido, para que el modo offline funcione desde la primera visita
+ * y cada versión nueva invalide la caché anterior.
+ */
+function piMasterServiceWorker() {
   return {
-    name: 'sw-build-id',
+    name: 'pi-master-sw',
     apply: 'build',
-    configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir);
-    },
-    closeBundle() {
-      const file = resolve(outDir, 'sw.js');
-      if (!existsSync(file)) return;
-      const id = Date.now().toString(36);
-      writeFileSync(file, readFileSync(file, 'utf8').replaceAll('__BUILD_ID__', id));
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const files = Object.values(bundle)
+        .filter((item) => !item.fileName.endsWith('.map'))
+        .sort((a, b) => a.fileName.localeCompare(b.fileName));
+      const hash = createHash('sha256');
+      files.forEach((item) => hash.update(item.fileName).update(item.type === 'chunk' ? item.code : item.source));
+      const buildId = hash.digest('hex').slice(0, 12);
+      const precache = files.map((item) => `./${item.fileName}`);
+
+      const source = readFileSync(SW_TEMPLATE, 'utf8')
+        .replace(/__BUILD_ID__/g, JSON.stringify(buildId))
+        .replace(/__PRECACHE__/g, JSON.stringify(precache));
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };
 }
@@ -26,9 +37,12 @@ function swBuildId() {
 // y también cargarla desde archivos locales (Tauri en escritorio, Capacitor en Android).
 export default defineConfig({
   base: './',
-  plugins: [react(), swBuildId()],
+  plugins: [react(), piMasterServiceWorker()],
   server: {
     port: 5173,
     strictPort: true,
+  },
+  test: {
+    environment: 'node',
   },
 });

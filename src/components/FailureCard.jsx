@@ -19,7 +19,9 @@ export default function FailureCard({ type = 'fail', failInfo, streak, onRetry, 
       <div className="failure-layer" role="dialog" aria-modal="true" aria-labelledby="end-title">
         <div className="failure card-3d failure--complete">
           <span className="badge-3d badge-3d--success">π · {TOTAL_DIGITS} decimales</span>
-          <h2 id="end-title" className="failure__title">¡Leyenda absoluta!</h2>
+          <h2 id="end-title" className="failure__title">
+            ¡Leyenda absoluta!
+          </h2>
           <p className="failure__text">Has recorrido todos los decimales disponibles. Racha final: {streak}.</p>
           <div className="failure__actions">
             <button ref={retryRef} type="button" className="btn-3d btn-3d--primary btn-3d--lg" onClick={onRetry}>
@@ -43,7 +45,8 @@ export default function FailureCard({ type = 'fail', failInfo, streak, onRetry, 
         </div>
 
         <h2 id="fail-title" className="failure__title">
-          Escribiste <span className="failure__bad">{typed}</span>, era <span className="failure__good">{expected}</span>
+          Escribiste <span className="failure__bad">{typed}</span>, era{' '}
+          <span className="failure__good">{expected}</span>
         </h2>
 
         <p className="failure__text">Memoriza los próximos {next.length} dígitos antes de reintentar:</p>

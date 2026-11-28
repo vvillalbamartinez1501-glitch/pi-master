@@ -1,130 +1,46 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { PI_DIGITS, TOTAL_DIGITS } from '../data/piDigits.js';
 import { soundEngine } from '../utils/soundEngine.js';
 import { loadValue, saveValue, STORAGE_KEYS } from '../utils/storage.js';
+import { MODES, createRun, reducer, isRecordEligible, getSoundCues } from './trainerEngine.js';
 
-/**
- * Motor del entrenamiento.
- *
- * Índices: 0 = primer decimal (el "1" de 3.14...). La UI muestra #índice+1.
- * marks[i]: 'ok' | 'err' | 'hint' para cada decimal ya respondido en la partida.
- */
+export { MODES } from './trainerEngine.js';
 
-export const MODES = {
-  survival: 'survival',
-  free: 'free',
+const SOUND_ACTIONS = {
+  digit: (digit) => {
+    soundEngine.playDigit(digit);
+    soundEngine.hapticTap();
+  },
+  error: () => {
+    soundEngine.playError();
+    soundEngine.hapticError();
+  },
+  hint: () => {
+    soundEngine.playHint();
+    soundEngine.hapticHint();
+  },
+  milestone: () => soundEngine.playMilestone(),
+  record: () => soundEngine.playMilestone(),
+  victory: () => soundEngine.playVictory(),
 };
 
-function createRun(startPos) {
-  return {
-    startPos,
-    pos: startPos,
-    marks: {},
-    streak: 0,
-    maxStreak: 0,
-    correct: 0,
-    errors: 0,
-    hints: 0,
-    status: 'idle', // idle | playing | failed | complete
-    failInfo: null,
-    startTime: null,
-    endTime: null,
-    lastError: null, // { index, at } para animar el fallo en modo libre
-  };
-}
-
-function reducer(state, action) {
-  switch (action.type) {
-    case 'INPUT': {
-      if (state.status === 'failed' || state.status === 'complete') return state;
-      const { digit, now } = action;
-      const index = state.pos;
-      const expected = PI_DIGITS[index];
-      const startTime = state.startTime ?? now;
-
-      if (digit === expected) {
-        const streak = state.streak + 1;
-        const pos = index + 1;
-        const done = pos >= TOTAL_DIGITS;
-        return {
-          ...state,
-          pos,
-          marks: { ...state.marks, [index]: 'ok' },
-          streak,
-          maxStreak: Math.max(state.maxStreak, streak),
-          correct: state.correct + 1,
-          status: done ? 'complete' : 'playing',
-          startTime,
-          endTime: done ? now : null,
-        };
-      }
-
-      if (action.mode === MODES.survival) {
-        return {
-          ...state,
-          errors: state.errors + 1,
-          status: 'failed',
-          startTime,
-          endTime: now,
-          failInfo: { index, typed: digit, expected, streak: state.streak },
-          streak: 0,
-        };
-      }
-
-      // Práctica libre: se marca el fallo y se avanza mostrando el dígito correcto.
-      const pos = index + 1;
-      const done = pos >= TOTAL_DIGITS;
-      return {
-        ...state,
-        pos,
-        marks: { ...state.marks, [index]: 'err' },
-        errors: state.errors + 1,
-        streak: 0,
-        status: done ? 'complete' : 'playing',
-        startTime,
-        endTime: done ? now : null,
-        lastError: { index, at: now },
-      };
-    }
-
-    case 'HINT': {
-      if (state.status === 'failed' || state.status === 'complete') return state;
-      const index = state.pos;
-      const pos = index + 1;
-      const done = pos >= TOTAL_DIGITS;
-      // La pista no rompe la racha, pero tampoco la incrementa.
-      return {
-        ...state,
-        pos,
-        marks: { ...state.marks, [index]: 'hint' },
-        hints: state.hints + 1,
-        status: done ? 'complete' : 'playing',
-        startTime: state.startTime ?? action.now,
-        endTime: done ? action.now : null,
-      };
-    }
-
-    case 'RESET':
-      return createRun(action.startPos ?? state.startPos);
-
-    default:
-      return state;
-  }
-}
-
+/**
+ * Hook de React sobre el motor puro de trainerEngine.js: persistencia del modo y del
+ * récord, reloj para la velocidad y efectos de sonido/vibración.
+ */
 export function usePiTrainer() {
-  const [mode, setModeState] = useState(() => loadValue(STORAGE_KEYS.mode, MODES.survival));
   const [best, setBest] = useState(() => loadValue(STORAGE_KEYS.best, 0));
-  const [state, dispatch] = useReducer(reducer, 0, createRun);
+  const [state, dispatch] = useReducer(reducer, undefined, () =>
+    createRun({ startPos: 0, mode: loadValue(STORAGE_KEYS.mode, MODES.survival) }),
+  );
   const [now, setNow] = useState(() => Date.now());
 
+  // stateRef se adelanta al render: así dos pulsaciones seguidas ven el estado correcto.
   const stateRef = useRef(state);
   stateRef.current = state;
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
   const bestRef = useRef(best);
   bestRef.current = best;
-  const recordAnnounced = useRef(false);
+  // Récord vigente al empezar la partida: el arpegio suena al superarlo por primera vez.
+  const recordTarget = useRef(best);
 
   // Reloj para la velocidad en tiempo real.
   useEffect(() => {
@@ -133,68 +49,49 @@ export function usePiTrainer() {
     return () => window.clearInterval(id);
   }, [state.status]);
 
-  // Récord personal persistente.
-  useEffect(() => {
-    if (state.streak > best) {
-      setBest(state.streak);
-      saveValue(STORAGE_KEYS.best, state.streak);
+  /**
+   * Aplica una acción: calcula el siguiente estado una sola vez para sonido, récord y reducer.
+   * El récord se actualiza aquí (no en un efecto) para no perder rachas cuando React agrupa
+   * varias pulsaciones en un mismo render.
+   */
+  const apply = useCallback((action) => {
+    const prev = stateRef.current;
+    const next = reducer(prev, action);
+    if (next === prev) return;
+    stateRef.current = next;
+    getSoundCues(prev, next, recordTarget.current).forEach(({ cue, digit }) => SOUND_ACTIONS[cue](digit));
+    // Récord personal persistente: sólo cuentan las partidas válidas (ver isRecordEligible).
+    if (isRecordEligible(next) && next.streak > bestRef.current) {
+      bestRef.current = next.streak;
+      setBest(next.streak);
+      saveValue(STORAGE_KEYS.best, next.streak);
     }
-  }, [state.streak, best]);
-
-  const input = useCallback((digit) => {
-    const s = stateRef.current;
-    if (s.status === 'failed' || s.status === 'complete') return;
-    const expected = PI_DIGITS[s.pos];
-    const t = Date.now();
-
-    if (digit === expected) {
-      const newStreak = s.streak + 1;
-      soundEngine.playDigit(digit);
-      soundEngine.hapticTap();
-      if (s.pos + 1 >= TOTAL_DIGITS) {
-        soundEngine.playVictory();
-      } else if (newStreak > bestRef.current && bestRef.current > 0 && !recordAnnounced.current) {
-        recordAnnounced.current = true;
-        soundEngine.playMilestone();
-      } else if (newStreak > 0 && newStreak % 50 === 0) {
-        soundEngine.playMilestone();
-      }
-    } else {
-      soundEngine.playError();
-      soundEngine.hapticError();
-      recordAnnounced.current = false;
-    }
-
-    setNow(t);
-    dispatch({ type: 'INPUT', digit, mode: modeRef.current, now: t });
+    setNow(action.now);
+    dispatch(action);
   }, []);
 
-  const hint = useCallback(() => {
-    const s = stateRef.current;
-    if (s.status === 'failed' || s.status === 'complete') return;
-    soundEngine.playHint();
-    soundEngine.hapticHint();
-    dispatch({ type: 'HINT', now: Date.now() });
+  const input = useCallback((digit) => apply({ type: 'INPUT', digit, now: Date.now() }), [apply]);
+  const hint = useCallback(() => apply({ type: 'HINT', now: Date.now() }), [apply]);
+
+  const restart = useCallback((patch) => {
+    recordTarget.current = bestRef.current;
+    const action = { type: 'RESET', ...patch };
+    stateRef.current = reducer(stateRef.current, action);
+    dispatch(action);
   }, []);
 
-  const reset = useCallback((startPos) => {
-    recordAnnounced.current = false;
-    dispatch({ type: 'RESET', startPos });
-  }, []);
+  const reset = useCallback((startPos) => restart({ startPos }), [restart]);
 
   /** Salta al decimal #n (1-based). */
-  const jumpTo = useCallback((n) => {
-    const index = Math.max(0, Math.min(TOTAL_DIGITS - 1, Math.floor(n) - 1));
-    recordAnnounced.current = false;
-    dispatch({ type: 'RESET', startPos: index });
-  }, []);
+  const jumpTo = useCallback((n) => restart({ startPos: n - 1 }), [restart]);
 
-  const setMode = useCallback((m) => {
-    setModeState(m);
-    saveValue(STORAGE_KEYS.mode, m);
-    recordAnnounced.current = false;
-    dispatch({ type: 'RESET' });
-  }, []);
+  const setMode = useCallback(
+    (mode) => {
+      saveValue(STORAGE_KEYS.mode, mode);
+      restart({ mode });
+    },
+    [restart],
+  );
 
   // Métricas derivadas
   const clockEnd = state.endTime ?? now;
@@ -205,8 +102,8 @@ export function usePiTrainer() {
 
   return {
     ...state,
-    mode,
     best,
+    recordEligible: isRecordEligible(state),
     speed,
     accuracy,
     elapsedMs,

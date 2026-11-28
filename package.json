@@ -9,11 +9,16 @@
     "dev:host": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "tauri": "tauri",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "android:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
@@ -23,8 +28,16 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",
+    "@eslint/js": "^9.39.5",
     "@tauri-apps/cli": "^2.13.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.9"
   }
 }
