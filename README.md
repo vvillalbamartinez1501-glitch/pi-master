@@ -83,6 +83,45 @@ npm run preview
 
 ---
 
+## Publicación multiplataforma (gratis)
+
+Un único código React sirve para las tres plataformas:
+
+| Plataforma | Cómo se obtiene | Coste |
+|---|---|---|
+| **Web** | GitHub Pages, desplegado automáticamente en cada push a `main` (`.github/workflows/deploy-web.yml`) | 0 € |
+| **Móvil (Android / iOS)** | Abrir la web y "Añadir a pantalla de inicio" (PWA, funciona offline) | 0 € |
+| **Android APK** | Capacitor (`android/`), compilado en GitHub Actions y subido a Releases | 0 € |
+| **Escritorio (Windows / macOS / Linux)** | Instalar la PWA desde Chrome/Edge, o los instaladores Tauri (`src-tauri/`) de Releases | 0 € |
+
+URL de la web: `https://vvillalbamartinez1501-glitch.github.io/pi-master/`
+
+### Publicar una nueva versión de escritorio + Android
+
+1. Sube el número de versión en `package.json` (Tauri lo lee de ahí).
+2. Crea y sube una etiqueta:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+El workflow `.github/workflows/release.yml` crea la release y adjunta `.msi`/`.exe` (Windows),
+`.dmg` (macOS), `.AppImage`/`.deb` (Linux) y `Pi-Master-vX.Y.Z.apk` (Android).
+
+> Los instaladores no están firmados (la firma de código es de pago): Windows mostrará
+> SmartScreen ("Más información → Ejecutar de todas formas"), macOS pedirá abrirla con
+> clic derecho → Abrir, y Android pedirá permitir la instalación de orígenes desconocidos.
+
+### Desarrollo local de las apps nativas (opcional)
+
+- Escritorio: requiere [Rust](https://rustup.rs). `npm run desktop:dev` / `npm run desktop:build`.
+- Android: requiere Android Studio. `npm run android:sync` y luego `npm run android:open`.
+- Iconos: se generan a partir de `public/icon-512.png` con `npx tauri icon public/icon-512.png -o src-tauri/icons`
+  (los de Android están en `resources/android-icons/` y se copian a `android/app/src/main/res/`).
+
+---
+
 ## Crear el repositorio Git `pi-master`
 
 ```powershell
