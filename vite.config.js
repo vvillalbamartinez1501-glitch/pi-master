@@ -33,12 +33,14 @@ function piMasterServiceWorker() {
   };
 }
 
-// base: './' permite desplegar la build en cualquier subcarpeta (GitHub Pages, Netlify, etc.)
+// base: './' permite desplegar la build en cualquier subcarpeta (GitHub Pages),
+// y también cargarla desde archivos locales (Tauri en escritorio, Capacitor en Android).
 export default defineConfig({
   base: './',
   plugins: [react(), piMasterServiceWorker()],
   server: {
     port: 5173,
+    strictPort: true,
   },
   test: {
     environment: 'node',
