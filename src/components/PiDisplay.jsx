@@ -3,7 +3,6 @@ import { PI_DIGITS, TOTAL_DIGITS } from '../data/piDigits.js';
 import './PiDisplay.css';
 
 const CHUNK = 5;
-const GHOST_COUNT = 5;
 
 /**
  * Bloque de 5 dígitos. `kinds` es una cadena ("ok,ok,cursor,ghost,ghost") para que
@@ -34,12 +33,12 @@ const PiChunk = memo(function PiChunk({ start, kinds, cursorRef }) {
  * Visor de π: "3." fijo + decimales agrupados en bloques de 5,
  * con cursor activo centrado automáticamente y dígitos fantasma opcionales.
  */
-function PiDisplay({ pos, startPos, marks, ghost, status, lastError, recordEligible, children }) {
+function PiDisplay({ pos, startPos, marks, ghost, ghostCount = 5, status, lastError, recordEligible, children }) {
   const scrollRef = useRef(null);
   const cursorRef = useRef(null);
   const isFinished = status === 'complete';
 
-  const visibleEnd = Math.min(TOTAL_DIGITS, isFinished ? TOTAL_DIGITS : pos + 1 + (ghost ? GHOST_COUNT : 0));
+  const visibleEnd = Math.min(TOTAL_DIGITS, isFinished ? TOTAL_DIGITS : pos + 1 + (ghost ? ghostCount : 0));
 
   const chunks = useMemo(() => {
     const list = [];
@@ -69,7 +68,7 @@ function PiDisplay({ pos, startPos, marks, ghost, status, lastError, recordEligi
     }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     box.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
-  }, [pos, startPos, ghost, isFinished]);
+  }, [pos, startPos, ghost, ghostCount, isFinished]);
 
   const shakeKey = lastError ? lastError.at : 'still';
 
@@ -80,7 +79,7 @@ function PiDisplay({ pos, startPos, marks, ghost, status, lastError, recordEligi
           Decimal #{Math.min(pos + 1, TOTAL_DIGITS)} / {TOTAL_DIGITS}
         </span>
         {startPos > 0 && <span className="badge-3d badge-3d--alt">Desde #{startPos + 1}</span>}
-        {ghost && <span className="badge-3d badge-3d--alt">Fantasma +5</span>}
+        {ghost && <span className="badge-3d badge-3d--alt">Fantasma +{ghostCount}</span>}
         {!recordEligible && (
           <span
             className="badge-3d badge-3d--warning"

@@ -30,7 +30,7 @@ const SOUND_ACTIONS = {
 export function usePiTrainer() {
   const [best, setBest] = useState(() => loadValue(STORAGE_KEYS.best, 0));
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    createRun({ startPos: 0, mode: loadValue(STORAGE_KEYS.mode, MODES.survival) }),
+    createRun({ startPos: 0, mode: loadValue(STORAGE_KEYS.mode, MODES.free) }),
   );
   const [now, setNow] = useState(() => Date.now());
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IconBulb, IconRestart } from './Icons.jsx';
+import { DEFAULT_PAD_LAYOUT, PAD_LAYOUTS } from '../utils/settings.js';
 import './MobileNumpad.css';
 
 /**
@@ -36,13 +37,12 @@ function PadKey({ children, onPress, className = '', ariaLabel }) {
   );
 }
 
-const DIGIT_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-export default function MobileNumpad({ onDigit, onHint, onRestart }) {
+export default function MobileNumpad({ layout = DEFAULT_PAD_LAYOUT, onDigit, onHint, onRestart }) {
+  const digits = (PAD_LAYOUTS.find((l) => l.id === layout) ?? PAD_LAYOUTS[0]).digits;
   return (
     <nav className="numpad card-3d" aria-label="Teclado numérico">
       <div className="numpad__grid">
-        {DIGIT_ROWS.map((d) => (
+        {digits.map((d) => (
           <PadKey key={d} onPress={() => onDigit(d)} ariaLabel={`Dígito ${d}`}>
             {d}
           </PadKey>

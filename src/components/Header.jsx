@@ -1,19 +1,10 @@
-import { IconBook, IconKeypad, IconMute, IconSound } from './Icons.jsx';
+import { IconBook, IconKeypad, IconMute, IconSettings, IconSound } from './Icons.jsx';
 import './Header.css';
 
 /**
- * Barra superior: logotipo, selector de variante azul, estudio, teclado táctil y sonido.
+ * Barra superior: logotipo, estudio, teclado táctil, sonido y ajustes.
  */
-export default function Header({
-  themes,
-  theme,
-  onThemeChange,
-  muted,
-  onToggleMute,
-  numpadOpen,
-  onToggleNumpad,
-  onOpenStudy,
-}) {
+export default function Header({ muted, onToggleMute, numpadOpen, onToggleNumpad, onOpenStudy, onOpenSettings }) {
   return (
     <header className="header card-3d">
       <div className="header__brand">
@@ -26,23 +17,6 @@ export default function Header({
       </div>
 
       <div className="header__actions">
-        <div className="header__themes" role="radiogroup" aria-label="Variante de color">
-          {themes.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={theme === t.id}
-              title={t.label}
-              className={`theme-chip ${theme === t.id ? 'is-active' : ''}`}
-              onClick={() => onThemeChange(t.id)}
-            >
-              <span className="theme-chip__swatch" style={{ background: t.swatch }} aria-hidden="true" />
-              <span className="theme-chip__label">{t.label}</span>
-            </button>
-          ))}
-        </div>
-
         <button
           type="button"
           className="btn-3d btn-3d--alt header__btn"
@@ -72,6 +46,16 @@ export default function Header({
           title={muted ? 'Activar sonido' : 'Silenciar'}
         >
           {muted ? <IconMute /> : <IconSound />}
+        </button>
+
+        <button
+          type="button"
+          className="btn-3d btn-3d--secondary header__btn"
+          onClick={onOpenSettings}
+          title="Ajustes: color, teclado, fantasma y sonido"
+        >
+          <IconSettings />
+          <span className="header__btn-label">Ajustes</span>
         </button>
       </div>
     </header>

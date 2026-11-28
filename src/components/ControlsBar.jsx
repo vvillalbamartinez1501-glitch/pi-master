@@ -7,7 +7,17 @@ import './ControlsBar.css';
 /**
  * Barra de controles: modo, dígitos fantasma, salto a #N, pista y reinicio.
  */
-export default function ControlsBar({ mode, onModeChange, ghost, onToggleGhost, onJump, onHint, onRestart, compact }) {
+export default function ControlsBar({
+  mode,
+  onModeChange,
+  ghost,
+  ghostCount,
+  onToggleGhost,
+  onJump,
+  onHint,
+  onRestart,
+  compact,
+}) {
   const [target, setTarget] = useState('');
 
   const submit = (e) => {
@@ -26,22 +36,22 @@ export default function ControlsBar({ mode, onModeChange, ghost, onToggleGhost, 
         <button
           type="button"
           role="radio"
-          aria-checked={mode === MODES.survival}
-          className={`btn-3d btn-3d--sm ${mode === MODES.survival ? 'btn-3d--primary' : ''}`}
-          onClick={() => onModeChange(MODES.survival)}
-          title="Un fallo termina la partida"
-        >
-          Supervivencia
-        </button>
-        <button
-          type="button"
-          role="radio"
           aria-checked={mode === MODES.free}
           className={`btn-3d btn-3d--sm ${mode === MODES.free ? 'btn-3d--primary' : ''}`}
           onClick={() => onModeChange(MODES.free)}
           title="Marca los fallos pero puedes seguir"
         >
           Libre
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === MODES.survival}
+          className={`btn-3d btn-3d--sm ${mode === MODES.survival ? 'btn-3d--primary' : ''}`}
+          onClick={() => onModeChange(MODES.survival)}
+          title="Un fallo termina la partida"
+        >
+          Supervivencia
         </button>
       </div>
 
@@ -50,10 +60,10 @@ export default function ControlsBar({ mode, onModeChange, ghost, onToggleGhost, 
         className="btn-3d btn-3d--sm"
         aria-pressed={ghost}
         onClick={onToggleGhost}
-        title="Previsualizar los próximos 5 dígitos"
+        title={`Previsualizar los próximos ${ghostCount} dígitos (ajustable en Ajustes)`}
       >
         <IconGhost />
-        <span className="controls__long">Fantasma</span> +5
+        <span className="controls__long">Fantasma</span> +{ghostCount}
       </button>
 
       <form className="controls__jump" onSubmit={submit}>

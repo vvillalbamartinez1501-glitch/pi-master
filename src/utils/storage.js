@@ -12,6 +12,10 @@ export const STORAGE_KEYS = {
   mode: 'mode',
   ghost: 'ghost',
   numpad: 'numpadOpen',
+  ghostCount: 'ghostCount',
+  padLayout: 'padLayout',
+  soundStyle: 'soundStyle',
+  volume: 'volume',
 };
 
 export function loadValue(key, fallback) {
