@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { soundEngine } from '../utils/soundEngine.js';
 import { loadValue, saveValue, STORAGE_KEYS } from '../utils/storage.js';
-import { MODES, createRun, reducer, isRecordEligible, getSoundCues } from './trainerEngine.js';
+import {
+  MODES,
+  DEFAULT_LIVES,
+  clampLives,
+  createRun,
+  reducer,
+  isRecordEligible,
+  getSoundCues,
+} from './trainerEngine.js';
 
-export { MODES } from './trainerEngine.js';
+export { MODES, LIVES_MAX, LIVES_MIN } from './trainerEngine.js';
 
 const SOUND_ACTIONS = {
   digit: (digit) => {
@@ -34,6 +42,7 @@ export function usePiTrainer() {
       startPos: 0,
       mode: loadValue(STORAGE_KEYS.mode, MODES.free),
       strict: loadValue(STORAGE_KEYS.freeStrict, true) !== false,
+      lives: clampLives(loadValue(STORAGE_KEYS.survivalLives, DEFAULT_LIVES)),
     }),
   );
   const [now, setNow] = useState(() => Date.now());
@@ -105,6 +114,16 @@ export function usePiTrainer() {
     dispatch(action);
   }, []);
 
+  /** Vidas de Supervivencia: cambiar las reglas reinicia la partida. */
+  const setLives = useCallback(
+    (n) => {
+      const lives = clampLives(n);
+      saveValue(STORAGE_KEYS.survivalLives, lives);
+      restart({ lives });
+    },
+    [restart],
+  );
+
   // Métricas derivadas
   const clockEnd = state.endTime ?? now;
   const elapsedMs = state.startTime ? Math.max(0, clockEnd - state.startTime) : 0;
@@ -125,5 +144,6 @@ export function usePiTrainer() {
     jumpTo,
     setMode,
     setStrict,
+    setLives,
   };
 }

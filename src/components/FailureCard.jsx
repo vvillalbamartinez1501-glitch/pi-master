@@ -4,10 +4,10 @@ import './FailureCard.css';
 
 /**
  * Tarjeta de fin de partida.
- * - type "fail": fallo en Supervivencia, muestra los 10 dígitos correctos siguientes.
+ * - type "fail": sin vidas en Supervivencia, muestra los 10 dígitos correctos siguientes.
  * - type "complete": se han completado los 1.000 decimales.
  */
-export default function FailureCard({ type = 'fail', failInfo, streak, onRetry, onContinueFrom }) {
+export default function FailureCard({ type = 'fail', failInfo, maxLives = 1, streak, onRetry, onContinueFrom }) {
   const retryRef = useRef(null);
 
   useEffect(() => {
@@ -42,6 +42,7 @@ export default function FailureCard({ type = 'fail', failInfo, streak, onRetry, 
         <div className="failure__head">
           <span className="badge-3d badge-3d--error">Fallo en el decimal #{index + 1}</span>
           <span className="badge-3d">Racha: {lostStreak}</span>
+          {maxLives > 1 && <span className="badge-3d badge-3d--alt">Sin vidas · {maxLives} fallos</span>}
         </div>
 
         <h2 id="fail-title" className="failure__title">

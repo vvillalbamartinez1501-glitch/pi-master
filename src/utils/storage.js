@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   soundStyle: 'soundStyle',
   volume: 'volume',
   freeStrict: 'freeStrict',
+  survivalLives: 'survivalLives',
 };
 
 export function loadValue(key, fallback) {
