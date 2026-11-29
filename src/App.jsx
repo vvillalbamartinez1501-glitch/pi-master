@@ -173,6 +173,8 @@ export default function App() {
       <ControlsBar
         mode={trainer.mode}
         onModeChange={setMode}
+        strict={trainer.strict}
+        onToggleStrict={() => trainer.setStrict(!trainer.strict)}
         ghost={ghost}
         ghostCount={ghostCount}
         onToggleGhost={() => setGhost((g) => !g)}

@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
   padLayout: 'padLayout',
   soundStyle: 'soundStyle',
   volume: 'volume',
+  freeStrict: 'freeStrict',
 };
 
 export function loadValue(key, fallback) {

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { TOTAL_DIGITS } from '../data/piDigits.js';
 import { MODES } from '../hooks/usePiTrainer.js';
-import { IconBulb, IconGhost, IconRestart } from './Icons.jsx';
+import { IconBulb, IconGhost, IconLock, IconRestart } from './Icons.jsx';
 import './ControlsBar.css';
 
 /**
- * Barra de controles: modo, dígitos fantasma, salto a #N, pista y reinicio.
+ * Barra de controles: modo, validación estricta (Libre), dígitos fantasma, salto a #N,
+ * pista y reinicio.
  */
 export default function ControlsBar({
   mode,
   onModeChange,
+  strict,
+  onToggleStrict,
   ghost,
   ghostCount,
   onToggleGhost,
@@ -54,6 +57,23 @@ export default function ControlsBar({
           Supervivencia
         </button>
       </div>
+
+      {mode === MODES.free && (
+        <button
+          type="button"
+          className="btn-3d btn-3d--sm"
+          aria-pressed={strict}
+          onClick={onToggleStrict}
+          title={
+            strict
+              ? 'Estricto: un dígito incorrecto no se introduce; no avanzas hasta acertar. Pulsa para desactivar'
+              : 'Estricto desactivado: los fallos se marcan y se avanza. Pulsa para activar'
+          }
+        >
+          <IconLock />
+          <span className="controls__long">Estricto</span> {strict ? 'ON' : 'OFF'}
+        </button>
+      )}
 
       <button
         type="button"

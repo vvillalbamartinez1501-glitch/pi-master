@@ -16,9 +16,14 @@ const MILESTONE_EVERY = 50;
 
 const clampIndex = (i) => Math.max(0, Math.min(TOTAL_DIGITS - 1, Math.floor(Number(i) || 0)));
 
-export function createRun({ startPos = 0, mode = MODES.survival } = {}) {
+/**
+ * strict (sólo modo Libre): si está activo, un dígito incorrecto no se introduce y el cursor
+ * no avanza hasta escribir el correcto. Si no, el fallo se marca y se avanza.
+ */
+export function createRun({ startPos = 0, mode = MODES.survival, strict = true } = {}) {
   return {
     mode: mode === MODES.free ? MODES.free : MODES.survival,
+    strict: strict !== false,
     startPos: clampIndex(startPos),
     pos: clampIndex(startPos),
     marks: {},
@@ -32,6 +37,7 @@ export function createRun({ startPos = 0, mode = MODES.survival } = {}) {
     startTime: null,
     endTime: null,
     lastError: null, // { index, at } para animar el fallo en modo libre
+    missed: null, // índice fallado en modo estricto que aún espera el dígito correcto
   };
 }
 
@@ -51,6 +57,7 @@ function advance(state, index, mark, now, patch) {
   const done = pos >= TOTAL_DIGITS;
   return {
     ...state,
+    missed: null,
     ...patch,
     pos,
     marks: { ...state.marks, [index]: mark },
@@ -70,7 +77,9 @@ export function reducer(state, action) {
 
       if (digit === expected) {
         const streak = state.streak + 1;
-        return advance(state, index, 'ok', now, {
+        // Corregido tras un fallo en modo estricto: queda marcado como fallo.
+        const mark = state.missed === index ? 'err' : 'ok';
+        return advance(state, index, mark, now, {
           streak,
           maxStreak: Math.max(state.maxStreak, streak),
           correct: state.correct + 1,
@@ -89,6 +98,19 @@ export function reducer(state, action) {
         };
       }
 
+      // Práctica libre estricta: no se introduce el dígito y se espera al correcto.
+      if (state.strict) {
+        return {
+          ...state,
+          errors: state.errors + 1,
+          streak: 0,
+          missed: index,
+          lastError: { index, at: now },
+          status: 'playing',
+          startTime: state.startTime ?? now,
+        };
+      }
+
       // Práctica libre: se marca el fallo y se avanza mostrando el dígito correcto.
       return advance(state, index, 'err', now, {
         errors: state.errors + 1,
@@ -103,10 +125,14 @@ export function reducer(state, action) {
       return advance(state, state.pos, 'hint', action.now, { hints: state.hints + 1 });
     }
 
+    case 'SET_STRICT':
+      return { ...state, strict: Boolean(action.strict) };
+
     case 'RESET':
       return createRun({
         startPos: action.startPos ?? state.startPos,
         mode: action.mode ?? state.mode,
+        strict: action.strict ?? state.strict,
       });
 
     default:
@@ -123,9 +149,10 @@ export function getSoundCues(prev, next, recordTarget) {
   const index = prev.pos;
   const mark = next.marks[index];
 
+  if (next.errors > prev.errors) return [{ cue: 'error' }];
   if (mark === 'hint') return [{ cue: 'hint' }];
-  if (next.status === 'failed' || mark === 'err') return [{ cue: 'error' }];
-  if (mark !== 'ok') return [];
+  // 'err' sin error nuevo = dígito correcto escrito tras un fallo en modo estricto.
+  if (mark !== 'ok' && mark !== 'err') return [];
 
   const cues = [{ cue: 'digit', digit: PI_DIGITS[index] }];
   if (next.status === 'complete') {

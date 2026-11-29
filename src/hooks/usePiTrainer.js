@@ -30,7 +30,11 @@ const SOUND_ACTIONS = {
 export function usePiTrainer() {
   const [best, setBest] = useState(() => loadValue(STORAGE_KEYS.best, 0));
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    createRun({ startPos: 0, mode: loadValue(STORAGE_KEYS.mode, MODES.free) }),
+    createRun({
+      startPos: 0,
+      mode: loadValue(STORAGE_KEYS.mode, MODES.free),
+      strict: loadValue(STORAGE_KEYS.freeStrict, true) !== false,
+    }),
   );
   const [now, setNow] = useState(() => Date.now());
 
@@ -93,6 +97,14 @@ export function usePiTrainer() {
     [restart],
   );
 
+  /** Modo Libre estricto: cambia en caliente, sin reiniciar la partida. */
+  const setStrict = useCallback((strict) => {
+    saveValue(STORAGE_KEYS.freeStrict, strict);
+    const action = { type: 'SET_STRICT', strict };
+    stateRef.current = reducer(stateRef.current, action);
+    dispatch(action);
+  }, []);
+
   // Métricas derivadas
   const clockEnd = state.endTime ?? now;
   const elapsedMs = state.startTime ? Math.max(0, clockEnd - state.startTime) : 0;
@@ -112,5 +124,6 @@ export function usePiTrainer() {
     reset,
     jumpTo,
     setMode,
+    setStrict,
   };
 }
