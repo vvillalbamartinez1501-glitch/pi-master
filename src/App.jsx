@@ -25,7 +25,7 @@ const isTouchDevice = () =>
 
 export default function App() {
   const trainer = usePiTrainer();
-  const { input, hint, reset, jumpTo, setMode, status } = trainer;
+  const { input, hint, reset, jumpTo, setMode, status, ghost } = trainer;
 
   const [theme, setTheme] = useState(() => {
     const saved = loadValue(STORAGE_KEYS.theme, 'cobalto');
@@ -33,7 +33,6 @@ export default function App() {
   });
   const [muted, setMuted] = useState(() => loadValue(STORAGE_KEYS.muted, false));
   const [statsOpen, setStatsOpen] = useState(() => loadValue(STORAGE_KEYS.statsOpen, false));
-  const [ghost, setGhost] = useState(() => loadValue(STORAGE_KEYS.ghost, false));
   const [ghostCount, setGhostCount] = useState(() => {
     const n = Number(loadValue(STORAGE_KEYS.ghostCount, DEFAULT_GHOST_COUNT));
     return Number.isFinite(n) ? Math.max(GHOST_MIN, Math.min(GHOST_MAX, Math.round(n))) : DEFAULT_GHOST_COUNT;
@@ -80,7 +79,6 @@ export default function App() {
   }, [volume]);
 
   useEffect(() => saveValue(STORAGE_KEYS.statsOpen, statsOpen), [statsOpen]);
-  useEffect(() => saveValue(STORAGE_KEYS.ghost, ghost), [ghost]);
   useEffect(() => saveValue(STORAGE_KEYS.ghostCount, ghostCount), [ghostCount]);
   useEffect(() => saveValue(STORAGE_KEYS.padLayout, padLayout), [padLayout]);
 
@@ -181,7 +179,7 @@ export default function App() {
         onLivesChange={trainer.setLives}
         ghost={ghost}
         ghostCount={ghostCount}
-        onToggleGhost={() => setGhost((g) => !g)}
+        onToggleGhost={() => trainer.setGhost(!ghost)}
         onJump={jumpTo}
         onHint={hint}
         onRestart={() => reset()}

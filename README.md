@@ -169,7 +169,7 @@ GitHub Actions ejecuta lint, formato, tests y build en cada push a `main` y en c
 
 Novato 0 · **Aprendiz 10** · **Calculista 50** · **Maestro 100** · **Sabio 500** · **Leyenda 1000** (según tu récord personal).
 
-El **récord** sólo cuenta en **Supervivencia**, empezando en el **decimal #1** y **sin pistas**: es la racha recitada de memoria desde `3.14…`. En cualquier otra partida (modo Libre, "Ir a #N" o tras usar una pista) el visor muestra el aviso _No cuenta para el récord_.
+El **récord** cuenta en **ambos modos** (Supervivencia y Libre), empezando en el **decimal #1** y **sin ayudas** (ni pistas ni dígitos fantasma). En Libre los fallos no lo anulan (sólo reinician la racha); en Supervivencia sí, aunque queden vidas. En cualquier otra partida ("Ir a #N", usar una pista, activar el fantasma o fallar en Supervivencia) el visor muestra el aviso _No cuenta para el récord_.
 
 ### Móvil
 

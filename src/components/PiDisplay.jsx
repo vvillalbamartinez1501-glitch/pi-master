@@ -83,7 +83,7 @@ function PiDisplay({ pos, startPos, marks, ghost, ghostCount = 5, status, lastEr
         {!recordEligible && (
           <span
             className="badge-3d badge-3d--warning"
-            title="El récord sólo cuenta en Supervivencia, desde el decimal #1 y sin pistas"
+            title="El récord cuenta desde el decimal #1, sin pistas ni fantasma (y en Supervivencia, sin fallos)"
           >
             No cuenta para el récord
           </span>
