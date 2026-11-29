@@ -114,12 +114,29 @@ describe('reducer', () => {
 });
 
 describe('isRecordEligible', () => {
-  it('sólo en Supervivencia, desde #1 y sin pistas', () => {
+  it('en ambos modos, desde #1, sin pistas ni fantasma', () => {
     expect(isRecordEligible(createRun())).toBe(true);
-    expect(isRecordEligible(createRun({ mode: MODES.free }))).toBe(false);
+    expect(isRecordEligible(createRun({ mode: MODES.free }))).toBe(true);
+    expect(isRecordEligible(typeCorrect(createRun({ mode: MODES.free }), 10))).toBe(true);
+    expect(isRecordEligible(createRun({ ghost: true }))).toBe(false);
+    expect(isRecordEligible(reducer(createRun({ mode: MODES.free }), { type: 'HINT', now: 1 }))).toBe(false);
     expect(isRecordEligible(createRun({ startPos: 100 }))).toBe(false);
     expect(isRecordEligible(reducer(createRun(), { type: 'HINT', now: 1 }))).toBe(false);
     expect(isRecordEligible(type(createRun(), wrong(0)))).toBe(false);
+  });
+
+  it('en Libre los fallos no anulan el récord (estricto o no)', () => {
+    expect(isRecordEligible(type(createRun({ mode: MODES.free }), wrong(0)))).toBe(true);
+    expect(isRecordEligible(type(createRun({ mode: MODES.free, strict: false }), wrong(0)))).toBe(true);
+  });
+
+  it('activar el fantasma anula la partida aunque luego se apague; reiniciar sin él la limpia', () => {
+    const on = reducer(typeCorrect(createRun({ mode: MODES.free }), 3), { type: 'SET_GHOST', ghost: true });
+    const off = reducer(on, { type: 'SET_GHOST', ghost: false });
+    expect(isRecordEligible(off)).toBe(false);
+    expect(isRecordEligible(reducer(off, { type: 'RESET' }))).toBe(true);
+    // Reiniciar con el fantasma activo sigue sin contar.
+    expect(isRecordEligible(reducer(on, { type: 'RESET' }))).toBe(false);
   });
 });
 
@@ -146,7 +163,10 @@ describe('getSoundCues', () => {
     expect(cues(at6, typeCorrect(at6, 1), 5)).toEqual(['digit']);
 
     const free5 = typeCorrect(createRun({ mode: MODES.free }), 5);
-    expect(cues(free5, typeCorrect(free5, 1), 5)).toEqual(['digit']);
+    expect(cues(free5, typeCorrect(free5, 1), 5)).toEqual(['digit', 'record']);
+
+    const ghost5 = typeCorrect(createRun({ mode: MODES.free, ghost: true }), 5);
+    expect(cues(ghost5, typeCorrect(ghost5, 1), 5)).toEqual(['digit']);
   });
 
   it('Libre estricto: error al fallar y nota al corregir', () => {

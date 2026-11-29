@@ -43,6 +43,7 @@ export function usePiTrainer() {
       mode: loadValue(STORAGE_KEYS.mode, MODES.free),
       strict: loadValue(STORAGE_KEYS.freeStrict, true) !== false,
       lives: clampLives(loadValue(STORAGE_KEYS.survivalLives, DEFAULT_LIVES)),
+      ghost: loadValue(STORAGE_KEYS.ghost, false) === true,
     }),
   );
   const [now, setNow] = useState(() => Date.now());
@@ -114,6 +115,14 @@ export function usePiTrainer() {
     dispatch(action);
   }, []);
 
+  /** Dígitos fantasma: mostrarlos anula el récord de la partida en curso. */
+  const setGhost = useCallback((ghost) => {
+    saveValue(STORAGE_KEYS.ghost, ghost);
+    const action = { type: 'SET_GHOST', ghost };
+    stateRef.current = reducer(stateRef.current, action);
+    dispatch(action);
+  }, []);
+
   /** Vidas de Supervivencia: cambiar las reglas reinicia la partida. */
   const setLives = useCallback(
     (n) => {
@@ -144,6 +153,7 @@ export function usePiTrainer() {
     jumpTo,
     setMode,
     setStrict,
+    setGhost,
     setLives,
   };
 }

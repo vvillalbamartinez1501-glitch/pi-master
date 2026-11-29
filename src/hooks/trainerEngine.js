@@ -33,9 +33,17 @@ const clampIndex = (i) => Math.max(0, Math.min(TOTAL_DIGITS - 1, Math.floor(Numb
  * strict (sólo modo Libre): si está activo, un dígito incorrecto no se introduce y el cursor
  * no avanza hasta escribir el correcto. Si no, el fallo se marca y se avanza.
  */
-export function createRun({ startPos = 0, mode = MODES.survival, strict = true, lives = DEFAULT_LIVES } = {}) {
+export function createRun({
+  startPos = 0,
+  mode = MODES.survival,
+  strict = true,
+  lives = DEFAULT_LIVES,
+  ghost = false,
+} = {}) {
   const maxLives = clampLives(lives);
   return {
+    ghost: Boolean(ghost), // dígitos fantasma visibles ahora mismo
+    ghostUsed: Boolean(ghost), // si se han mostrado en algún momento de la partida
     mode: mode === MODES.free ? MODES.free : MODES.survival,
     strict: strict !== false,
     maxLives,
@@ -58,12 +66,13 @@ export function createRun({ startPos = 0, mode = MODES.survival, strict = true, 
 }
 
 /**
- * El récord personal sólo cuenta en Supervivencia, empezando en el decimal #1, sin pistas
- * y sin fallos (aunque queden vidas): es la racha "recitada de memoria" desde 3.14...,
- * como en los récords reales.
+ * El récord personal cuenta en ambos modos, empezando en el decimal #1 y sin ayudas (ni pistas
+ * ni dígitos fantasma). En Libre los fallos no lo anulan (sólo reinician la racha); en
+ * Supervivencia sí, aunque queden vidas.
  */
 export function isRecordEligible(run) {
-  return run.mode === MODES.survival && run.startPos === 0 && run.hints === 0 && run.errors === 0;
+  const errorsOk = run.mode === MODES.free || run.errors === 0;
+  return run.startPos === 0 && run.hints === 0 && !run.ghostUsed && errorsOk;
 }
 
 const isLocked = (run) => run.status === 'failed' || run.status === 'complete';
@@ -157,6 +166,12 @@ export function reducer(state, action) {
       return advance(state, state.pos, 'hint', action.now, { hints: state.hints + 1 });
     }
 
+    case 'SET_GHOST': {
+      const ghost = Boolean(action.ghost);
+      // Con la partida terminada ya no hay nada que previsualizar: no anula nada.
+      return { ...state, ghost, ghostUsed: state.ghostUsed || (ghost && !isLocked(state)) };
+    }
+
     case 'SET_STRICT':
       return { ...state, strict: Boolean(action.strict) };
 
@@ -166,6 +181,7 @@ export function reducer(state, action) {
         mode: action.mode ?? state.mode,
         strict: action.strict ?? state.strict,
         lives: action.lives ?? state.maxLives,
+        ghost: state.ghost,
       });
 
     default:
