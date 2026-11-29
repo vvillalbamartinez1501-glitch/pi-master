@@ -37,8 +37,27 @@ describe('reducer', () => {
     expect(reducer(s, { type: 'HINT', now: 1 })).toBe(s);
   });
 
-  it('en Libre un fallo se marca y se sigue', () => {
+  it('en Libre estricto (por defecto) un fallo no avanza hasta acertar', () => {
     const s = type(typeCorrect(createRun({ mode: MODES.free }), 2), wrong(2), 7);
+    expect(s).toMatchObject({ pos: 2, streak: 0, errors: 1, status: 'playing', missed: 2 });
+    expect(s.marks[2]).toBeUndefined();
+    expect(s.lastError).toEqual({ index: 2, at: 7 });
+    const again = type(s, wrong(2), 8);
+    expect(again).toMatchObject({ pos: 2, errors: 2 });
+    const fixed = type(again, PI_DIGITS[2], 9);
+    expect(fixed).toMatchObject({ pos: 3, correct: 3, errors: 2, missed: null, streak: 1 });
+    expect(fixed.marks[2]).toBe('err');
+  });
+
+  it('SET_STRICT cambia la opción sin reiniciar y RESET la conserva', () => {
+    const s = typeCorrect(createRun({ mode: MODES.free }), 3);
+    const off = reducer(s, { type: 'SET_STRICT', strict: false });
+    expect(off).toMatchObject({ strict: false, pos: 3, correct: 3 });
+    expect(reducer(off, { type: 'RESET' }).strict).toBe(false);
+  });
+
+  it('en Libre no estricto un fallo se marca y se sigue', () => {
+    const s = type(typeCorrect(createRun({ mode: MODES.free, strict: false }), 2), wrong(2), 7);
     expect(s).toMatchObject({ pos: 3, streak: 0, errors: 1, status: 'playing' });
     expect(s.marks[2]).toBe('err');
     expect(s.lastError).toEqual({ index: 2, at: 7 });
@@ -103,6 +122,13 @@ describe('getSoundCues', () => {
 
     const free5 = typeCorrect(createRun({ mode: MODES.free }), 5);
     expect(cues(free5, typeCorrect(free5, 1), 5)).toEqual(['digit']);
+  });
+
+  it('Libre estricto: error al fallar y nota al corregir', () => {
+    const prev = createRun({ mode: MODES.free });
+    const missed = type(prev, wrong(0));
+    expect(cues(prev, missed)).toEqual(['error']);
+    expect(cues(missed, type(missed, PI_DIGITS[0]))).toEqual(['digit']);
   });
 
   it('fanfarria al completar', () => {
