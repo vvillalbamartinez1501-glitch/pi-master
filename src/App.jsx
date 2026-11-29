@@ -162,6 +162,7 @@ export default function App() {
             <FailureCard
               type="fail"
               failInfo={trainer.failInfo}
+              maxLives={trainer.maxLives}
               onRetry={() => reset()}
               onContinueFrom={(n) => jumpTo(n)}
             />
@@ -175,6 +176,9 @@ export default function App() {
         onModeChange={setMode}
         strict={trainer.strict}
         onToggleStrict={() => trainer.setStrict(!trainer.strict)}
+        lives={trainer.lives}
+        maxLives={trainer.maxLives}
+        onLivesChange={trainer.setLives}
         ghost={ghost}
         ghostCount={ghostCount}
         onToggleGhost={() => setGhost((g) => !g)}

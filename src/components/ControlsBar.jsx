@@ -1,18 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TOTAL_DIGITS } from '../data/piDigits.js';
-import { MODES } from '../hooks/usePiTrainer.js';
-import { IconBulb, IconGhost, IconLock, IconRestart } from './Icons.jsx';
+import { LIVES_MAX, LIVES_MIN, MODES } from '../hooks/usePiTrainer.js';
+import { IconBulb, IconGhost, IconHeart, IconLock, IconRestart } from './Icons.jsx';
 import './ControlsBar.css';
 
 /**
- * Barra de controles: modo, validación estricta (Libre), dígitos fantasma, salto a #N,
- * pista y reinicio.
+ * Barra de controles: modo, validación estricta (Libre), vidas (Supervivencia), dígitos
+ * fantasma, salto a #N, pista y reinicio.
  */
 export default function ControlsBar({
   mode,
   onModeChange,
   strict,
   onToggleStrict,
+  lives,
+  maxLives,
+  onLivesChange,
   ghost,
   ghostCount,
   onToggleGhost,
@@ -22,6 +25,21 @@ export default function ControlsBar({
   compact,
 }) {
   const [target, setTarget] = useState('');
+  const [livesDraft, setLivesDraft] = useState(String(maxLives));
+
+  useEffect(() => setLivesDraft(String(maxLives)), [maxLives]);
+
+  /** Aplica el número de vidas escrito (al pulsar Enter o salir del campo). */
+  const commitLives = () => {
+    const n = Number.parseInt(livesDraft, 10);
+    if (Number.isNaN(n)) {
+      setLivesDraft(String(maxLives));
+      return;
+    }
+    const clamped = Math.max(LIVES_MIN, Math.min(LIVES_MAX, n));
+    setLivesDraft(String(clamped));
+    if (clamped !== maxLives) onLivesChange(clamped);
+  };
 
   const submit = (e) => {
     e.preventDefault();
@@ -52,7 +70,7 @@ export default function ControlsBar({
           aria-checked={mode === MODES.survival}
           className={`btn-3d btn-3d--sm ${mode === MODES.survival ? 'btn-3d--primary' : ''}`}
           onClick={() => onModeChange(MODES.survival)}
-          title="Un fallo termina la partida"
+          title="Cada fallo resta una vida; sin vidas, la partida termina"
         >
           Supervivencia
         </button>
@@ -73,6 +91,44 @@ export default function ControlsBar({
           <IconLock />
           <span className="controls__long">Estricto</span> {strict ? 'ON' : 'OFF'}
         </button>
+      )}
+
+      {mode === MODES.survival && (
+        <form
+          className="controls__lives"
+          onSubmit={(e) => {
+            e.preventDefault();
+            commitLives();
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          }}
+          title="Vidas: fallos permitidos antes de tener que reiniciar. Cambiarlas reinicia la partida"
+        >
+          <span
+            key={lives}
+            className={`badge-3d controls__lives-left ${lives <= 1 ? 'badge-3d--error' : 'badge-3d--alt'} ${
+              lives < maxLives ? 'is-lost' : ''
+            }`}
+            aria-live="polite"
+            aria-label={`Te quedan ${lives} de ${maxLives} vidas`}
+          >
+            <IconHeart />
+            {lives}
+          </span>
+          <label htmlFor="lives-input" className="controls__jump-label">
+            <span className="controls__long">Vidas</span> /
+          </label>
+          <input
+            id="lives-input"
+            className="input-3d controls__jump-input controls__lives-input"
+            type="number"
+            inputMode="numeric"
+            min={LIVES_MIN}
+            max={LIVES_MAX}
+            value={livesDraft}
+            onChange={(e) => setLivesDraft(e.target.value.replace(/\D/g, '').slice(0, 2))}
+            onBlur={commitLives}
+          />
+        </form>
       )}
 
       <button

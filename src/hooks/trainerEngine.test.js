@@ -26,8 +26,32 @@ describe('reducer', () => {
     expect(s.startTime).toBe(1000);
   });
 
-  it('en Supervivencia un fallo termina la partida', () => {
-    const s = type(typeCorrect(createRun(), 4), wrong(4), 5000);
+  it('Supervivencia tiene 5 vidas por defecto', () => {
+    expect(createRun()).toMatchObject({ lives: 5, maxLives: 5 });
+    expect(createRun({ lives: 0 }).maxLives).toBe(1);
+    expect(createRun({ lives: 500 }).maxLives).toBe(99);
+  });
+
+  it('en Supervivencia un fallo resta una vida y espera al dígito correcto', () => {
+    const s = type(typeCorrect(createRun({ lives: 3 }), 2), wrong(2), 7);
+    expect(s).toMatchObject({ pos: 2, lives: 2, errors: 1, streak: 0, status: 'playing', missed: 2 });
+    expect(s.lastError).toEqual({ index: 2, at: 7 });
+    const fixed = type(s, PI_DIGITS[2], 8);
+    expect(fixed).toMatchObject({ pos: 3, lives: 2, missed: null });
+    expect(fixed.marks[2]).toBe('err');
+    const dead = type(type(fixed, wrong(3), 9), wrong(3), 10);
+    expect(dead).toMatchObject({ status: 'failed', lives: 0, errors: 3 });
+    expect(dead.failInfo.index).toBe(3);
+  });
+
+  it('RESET recupera todas las vidas y puede cambiarlas', () => {
+    const s = type(createRun({ lives: 4 }), wrong(0));
+    expect(reducer(s, { type: 'RESET' })).toMatchObject({ lives: 4, maxLives: 4 });
+    expect(reducer(s, { type: 'RESET', lives: 8 })).toMatchObject({ lives: 8, maxLives: 8 });
+  });
+
+  it('en Supervivencia con 1 vida un fallo termina la partida', () => {
+    const s = type(typeCorrect(createRun({ lives: 1 }), 4), wrong(4), 5000);
     expect(s.status).toBe('failed');
     expect(s.failInfo).toEqual({ index: 4, typed: wrong(4), expected: PI_DIGITS[4], streak: 4 });
     expect(s.streak).toBe(0);
@@ -95,6 +119,7 @@ describe('isRecordEligible', () => {
     expect(isRecordEligible(createRun({ mode: MODES.free }))).toBe(false);
     expect(isRecordEligible(createRun({ startPos: 100 }))).toBe(false);
     expect(isRecordEligible(reducer(createRun(), { type: 'HINT', now: 1 }))).toBe(false);
+    expect(isRecordEligible(type(createRun(), wrong(0)))).toBe(false);
   });
 });
 

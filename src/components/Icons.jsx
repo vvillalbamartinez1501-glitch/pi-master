@@ -93,6 +93,15 @@ export const IconSettings = () => (
   </svg>
 );
 
+export const IconHeart = () => (
+  <svg {...base}>
+    <path
+      d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.4 3.9 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.1 0 5.3 2.9 4.2 6.2C19.5 15.4 12 20 12 20z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 export const IconLock = () => (
   <svg {...base}>
     <rect x="5" y="11" width="14" height="10" rx="2" />

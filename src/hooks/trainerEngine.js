@@ -14,16 +14,32 @@ export const MODES = {
 
 const MILESTONE_EVERY = 50;
 
+/** Vidas en Supervivencia: cuántos fallos se permiten antes de tener que reiniciar. */
+export const LIVES_MIN = 1;
+export const LIVES_MAX = 99;
+export const DEFAULT_LIVES = 5;
+
+export const clampLives = (n) => {
+  const v = Math.round(Number(n));
+  return Number.isFinite(v) ? Math.max(LIVES_MIN, Math.min(LIVES_MAX, v)) : DEFAULT_LIVES;
+};
+
 const clampIndex = (i) => Math.max(0, Math.min(TOTAL_DIGITS - 1, Math.floor(Number(i) || 0)));
 
 /**
+ * lives (sólo Supervivencia): fallos permitidos. Cada fallo resta una vida y, como en el modo
+ * estricto, no se avanza hasta escribir el dígito correcto; al llegar a 0 la partida termina.
+ *
  * strict (sólo modo Libre): si está activo, un dígito incorrecto no se introduce y el cursor
  * no avanza hasta escribir el correcto. Si no, el fallo se marca y se avanza.
  */
-export function createRun({ startPos = 0, mode = MODES.survival, strict = true } = {}) {
+export function createRun({ startPos = 0, mode = MODES.survival, strict = true, lives = DEFAULT_LIVES } = {}) {
+  const maxLives = clampLives(lives);
   return {
     mode: mode === MODES.free ? MODES.free : MODES.survival,
     strict: strict !== false,
+    maxLives,
+    lives: maxLives,
     startPos: clampIndex(startPos),
     pos: clampIndex(startPos),
     marks: {},
@@ -42,11 +58,12 @@ export function createRun({ startPos = 0, mode = MODES.survival, strict = true }
 }
 
 /**
- * El récord personal sólo cuenta en Supervivencia, empezando en el decimal #1 y sin
- * pistas: es la racha "recitada de memoria" desde 3.14..., como en los récords reales.
+ * El récord personal sólo cuenta en Supervivencia, empezando en el decimal #1, sin pistas
+ * y sin fallos (aunque queden vidas): es la racha "recitada de memoria" desde 3.14...,
+ * como en los récords reales.
  */
 export function isRecordEligible(run) {
-  return run.mode === MODES.survival && run.startPos === 0 && run.hints === 0;
+  return run.mode === MODES.survival && run.startPos === 0 && run.hints === 0 && run.errors === 0;
 }
 
 const isLocked = (run) => run.status === 'failed' || run.status === 'complete';
@@ -87,8 +104,23 @@ export function reducer(state, action) {
       }
 
       if (state.mode === MODES.survival) {
+        const lives = state.lives - 1;
+        if (lives > 0) {
+          // Pierde una vida: no se introduce el dígito y se espera al correcto.
+          return {
+            ...state,
+            lives,
+            errors: state.errors + 1,
+            streak: 0,
+            missed: index,
+            lastError: { index, at: now },
+            status: 'playing',
+            startTime: state.startTime ?? now,
+          };
+        }
         return {
           ...state,
+          lives: 0,
           errors: state.errors + 1,
           status: 'failed',
           startTime: state.startTime ?? now,
@@ -133,6 +165,7 @@ export function reducer(state, action) {
         startPos: action.startPos ?? state.startPos,
         mode: action.mode ?? state.mode,
         strict: action.strict ?? state.strict,
+        lives: action.lives ?? state.maxLives,
       });
 
     default:
