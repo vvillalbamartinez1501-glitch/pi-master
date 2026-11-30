@@ -25,7 +25,7 @@ const isTouchDevice = () =>
 
 export default function App() {
   const trainer = usePiTrainer();
-  const { input, hint, reset, jumpTo, setMode, status, ghost } = trainer;
+  const { input, hint, reset, jumpTo, setMode, setGhost, status, ghost } = trainer;
 
   const [theme, setTheme] = useState(() => {
     const saved = loadValue(STORAGE_KEYS.theme, 'cobalto');
@@ -100,7 +100,7 @@ export default function App() {
     };
   }, []);
 
-  // Teclado físico: 0–9, H (pista), Enter (reintentar tras fallo).
+  // Teclado físico: 0–9, H (pista), F (fantasma), R (reiniciar), Enter (reintentar tras fallo).
   useEffect(() => {
     const onKey = (e) => {
       if (studyOpen || settingsOpen || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -113,6 +113,12 @@ export default function App() {
       } else if (e.key === 'h' || e.key === 'H') {
         e.preventDefault();
         if (!e.repeat) hint();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        if (!e.repeat) setGhost(!ghost);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        if (!e.repeat) reset();
       } else if (e.key === 'Enter' && (status === 'failed' || status === 'complete')) {
         e.preventDefault();
         reset();
@@ -120,7 +126,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [input, hint, reset, status, studyOpen, settingsOpen]);
+  }, [input, hint, reset, setGhost, ghost, status, studyOpen, settingsOpen]);
 
   const closeStudy = useCallback(() => setStudyOpen(false), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -179,7 +185,7 @@ export default function App() {
         onLivesChange={trainer.setLives}
         ghost={ghost}
         ghostCount={ghostCount}
-        onToggleGhost={() => trainer.setGhost(!ghost)}
+        onToggleGhost={() => setGhost(!ghost)}
         onJump={jumpTo}
         onHint={hint}
         onRestart={() => reset()}

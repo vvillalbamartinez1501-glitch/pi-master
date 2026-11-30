@@ -136,10 +136,10 @@ export default function ControlsBar({
         className="btn-3d btn-3d--sm"
         aria-pressed={ghost}
         onClick={onToggleGhost}
-        title={`Previsualizar los próximos ${ghostCount} dígitos (ajustable en Ajustes)`}
+        title={`Previsualizar los próximos ${ghostCount} dígitos (ajustable en Ajustes). Atajo: F`}
       >
         <IconGhost />
-        <span className="controls__long">Fantasma</span> +{ghostCount}
+        <span className="controls__long">Fantasma</span> +{ghostCount} <kbd>F</kbd>
       </button>
 
       <form className="controls__jump" onSubmit={submit}>
@@ -168,9 +168,9 @@ export default function ControlsBar({
             <IconBulb />
             Pista +1 <kbd>H</kbd>
           </button>
-          <button type="button" className="btn-3d btn-3d--sm" onClick={onRestart}>
+          <button type="button" className="btn-3d btn-3d--sm" onClick={onRestart} title="Atajo: R">
             <IconRestart />
-            Reiniciar
+            Reiniciar <kbd>R</kbd>
           </button>
         </div>
       )}
