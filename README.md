@@ -162,6 +162,8 @@ GitHub Actions ejecuta lint, formato, tests y build en cada push a `main` y en c
 | ------- | ------------------------ |
 | `0`–`9` | Introducir dígito        |
 | `H`     | Pista (+1 dígito)        |
+| `F`     | Activar/ocultar fantasma |
+| `R`     | Reiniciar la partida     |
 | `Enter` | Reintentar tras un fallo |
 | `Esc`   | Cerrar el Modo Estudio   |
 
